@@ -1,0 +1,5 @@
+{% comment %}The same request in several languages. CSS shows the chosen one.{% endcomment %}
+<div class="samples">
+  <div class="samples-bar" role="group" aria-label="Language">{% for key, label in languages.items %}<button type="button" data-language="{{ key }}">{{ label }}</button>{% endfor %}</div>
+  {% for key, code in samples.items %}<div class="sample sample-{{ key }}">{% include "developers/code.html" with code=code %}</div>{% endfor %}
+</div>

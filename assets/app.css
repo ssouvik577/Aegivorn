@@ -1,0 +1,143 @@
+@import "tailwindcss" source(none);
+@source "../templates";
+@source "../static/js";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-canvas: #f7f8f8;
+  --color-ink: #1e293b;
+  --color-muted: #5b6878;
+  --color-line: #dde2e6;
+  --color-accent: #2b6a6c;
+  --color-accent-strong: #1f5254;
+  --color-accent-soft: #e6f0f0;
+}
+
+@layer base {
+  body { @apply bg-canvas text-ink text-sm antialiased; }
+  a { @apply text-accent hover:text-accent-strong; }
+  h1 { @apply text-lg font-semibold; }
+  h2 { @apply text-sm font-semibold; }
+  h3 { @apply font-semibold; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
+  button { @apply cursor-pointer; }
+  code { @apply font-mono text-[0.8125rem]; }
+}
+
+@layer components {
+  .icon { @apply size-4 shrink-0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded border border-line bg-white px-3 py-1.5 font-medium text-ink hover:bg-slate-50; }
+  .btn-primary { @apply border-accent bg-accent text-white hover:bg-accent-strong hover:text-white; }
+  .btn-selected { @apply border-accent bg-accent-soft text-accent-strong; }
+  /* A spinner in place of the label, so that the button keeps its size */
+  .btn.is-loading, .htmx-request .btn[type="submit"] { @apply relative; color: transparent; }
+  .btn.is-loading::after, .htmx-request .btn[type="submit"]::after {
+    @apply absolute size-4 rounded-full border-2 border-ink; content: ""; border-right-color: transparent;
+    animation: spin 0.7s linear infinite;
+  }
+  .btn-primary.is-loading::after, .btn-danger.is-loading::after,
+  .htmx-request :is(.btn-primary, .btn-danger)[type="submit"]::after { border-color: white; border-right-color: transparent; }
+  .btn-danger { @apply border-red-700 bg-red-700 text-white hover:bg-red-800 hover:text-white; }
+  .btn[disabled] { @apply pointer-events-none opacity-60; }
+  .btn.is-loading, .htmx-request .btn[type="submit"] { @apply pointer-events-none; }
+  .icon-btn { @apply inline-flex rounded p-1 align-middle text-muted hover:bg-slate-100 hover:text-accent; }
+  .icon-btn-danger { @apply hover:text-red-700; }
+  .link-danger { @apply text-red-700 hover:text-red-800; }
+
+  /* Loading: a moving bar at the top, and a faded area that is being replaced.
+     Both wait a moment, because a flicker on every click would disturb. */
+  /* Above the content, beside the sidebar. It stays in view when the page is scrolled. */
+  .loader { @apply pointer-events-none sticky top-0 z-40 -mb-[3px] h-[3px] overflow-hidden opacity-0; }
+  .loader-page { @apply fixed inset-x-0 mb-0; }
+  .loader::before { @apply absolute inset-y-0 left-0 w-2/5 rounded bg-accent; content: ""; animation: loader 1.1s ease-in-out infinite; }
+  .is-busy .loader { @apply opacity-100; transition: opacity 0.1s 0.15s; }
+  /* Something runs in the background, such as the scan of a document. */
+  body:has([data-working]) .loader { @apply opacity-100; }
+  .is-loading:not(.btn, #modal-content) { opacity: 0.5; transition: opacity 0.15s 0.15s; }
+
+  .tab-intro { @apply flex max-w-3xl min-w-0 items-start gap-3; }
+  .tab-intro-icon { @apply mt-0.5 rounded border border-line bg-white p-2 text-accent; }
+
+  .tabs { @apply flex gap-1 border-b border-line; }
+  .tabs a { @apply -mb-px border-b-2 border-transparent px-3 py-2 font-medium text-muted hover:text-ink; }
+  .tabs a[aria-current="page"] { @apply border-accent text-accent-strong; }
+
+  .step { @apply flex flex-wrap items-center justify-between gap-3 py-3 pr-4 pl-14; counter-increment: step; }
+  ol:has(> .step) { counter-reset: step; }
+  .step::before { @apply absolute top-3 left-4 flex size-7 items-center justify-center rounded-full border border-line bg-slate-50 font-semibold text-muted; content: counter(step); }
+  .step-done::before { @apply border-green-200 bg-green-50 text-green-800; content: "✓"; }
+  .step > div { @apply max-w-2xl min-w-0; }
+
+  .owner-initials { @apply flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xl font-semibold text-accent-strong; }
+  .flow { @apply rounded border border-line bg-slate-50 p-3; }
+
+  .code { @apply relative; }
+  .code pre { @apply max-h-96 overflow-auto [overflow-wrap:anywhere] whitespace-pre-wrap rounded border border-line bg-slate-50 p-3 pr-10 font-mono text-[0.8125rem] leading-relaxed; }
+  .code-copy { @apply absolute top-1.5 right-1.5 bg-slate-50; }
+  .samples-bar { @apply mb-2 flex flex-wrap gap-1; }
+  .samples-bar button { @apply rounded border border-line bg-white px-2 py-0.5 text-xs font-medium text-muted hover:text-ink; }
+  .samples-bar button[aria-pressed="true"] { @apply border-accent bg-accent-soft text-accent-strong; }
+  .sample { @apply hidden; }
+  :root:not([data-language]) .sample-curl, :root[data-language="python"] .sample-python,
+  :root[data-language="curl"] .sample-curl, :root[data-language="node"] .sample-node,
+  :root[data-language="php"] .sample-php { display: block; }
+
+  .endpoint > summary { @apply flex cursor-pointer flex-wrap items-center gap-3 px-4 py-2.5 hover:bg-slate-50; list-style: none; }
+  .method { @apply w-16 rounded border px-1.5 py-0.5 text-center text-xs font-semibold; }
+  .method-get { @apply border-line bg-slate-50 text-ink; }
+  .method-post { @apply border-accent bg-accent-soft text-accent-strong; }
+  .method-patch { @apply border-amber-200 bg-amber-50 text-amber-800; }
+  .method-delete { @apply border-red-200 bg-red-50 text-red-800; }
+
+  /* relative: keeps hidden labels in wide tables from widening the page */
+  .card { @apply relative rounded border border-line bg-white; }
+  .stat { @apply rounded border border-line bg-white px-4 py-3; }
+  .stat dt { @apply text-muted; }
+  .stat dd { @apply mt-0.5 text-2xl font-semibold tabular-nums; }
+
+  /* Chart.js sizes itself to this box */
+  .chart { @apply relative h-64; }
+
+  .table { @apply w-full text-left; }
+  .table th { @apply border-b border-line bg-slate-50 px-3 py-2 text-xs font-medium whitespace-nowrap text-muted; }
+  .table td { @apply border-b border-line px-3 py-2 align-middle; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+
+  .badge { @apply inline-flex items-center rounded border px-1.5 py-px text-xs font-medium whitespace-nowrap; }
+  .badge-ok { @apply border-green-200 bg-green-50 text-green-800; }
+  .badge-warn { @apply border-amber-200 bg-amber-50 text-amber-800; }
+  .badge-bad { @apply border-red-200 bg-red-50 text-red-800; }
+  .badge-neutral { @apply border-line bg-slate-50 text-muted; }
+
+  .alert { @apply flex items-start gap-2 rounded border px-3 py-2; }
+  .alert-success { @apply border-green-200 bg-green-50 text-green-900; }
+  .alert-warning { @apply border-amber-200 bg-amber-50 text-amber-900; }
+  .alert-error { @apply border-red-200 bg-red-50 text-red-900; }
+  .alert-info { @apply border-line bg-white text-ink; }
+
+  .input, .field :is(input:not([type="checkbox"]), select, textarea) {
+    @apply w-full rounded border border-slate-300 bg-white px-2.5 py-1.5;
+  }
+  .field [aria-invalid="true"] { @apply border-red-600; }
+  .field input[type="checkbox"] { @apply size-4 accent-accent; }
+  .field :is(label, legend) { @apply mb-1 block font-medium; }
+  .field .choices label { @apply mb-0 flex items-center gap-2 py-0.5 font-normal; }
+  .field .choice { @apply flex items-center gap-2; }
+  .field .choice label { @apply mb-0; }
+  .field-help { @apply mt-1 text-xs text-muted; }
+  .field-error { @apply mt-1 text-xs text-red-700; }
+
+  .nav-link { @apply flex items-center gap-2 rounded px-2.5 py-1.5 text-ink hover:bg-slate-100 hover:text-ink; }
+  .nav-link[aria-current="page"] { @apply bg-accent-soft font-medium text-accent-strong; }
+
+  dialog.modal { @apply m-auto w-full max-w-md rounded border border-line bg-white p-0 text-ink shadow-lg; }
+  dialog.modal::backdrop { background: rgb(15 23 42 / 0.4); }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes loader { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .loader::before { width: 100%; animation: none; }
+  .is-loading::after, .htmx-request .btn[type="submit"]::after { animation-duration: 3s; }
+}

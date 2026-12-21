@@ -1,0 +1,69 @@
+<div class="space-y-4">
+  <div class="card">
+    <dl class="grid grid-cols-3 gap-3 px-4 py-3">
+      <div><dt class="text-muted">Decision</dt><dd class="mt-1">{% include "components/decision.html" with value=result.decision %}</dd></div>
+      <div><dt class="text-muted">Risk score</dt><dd class="text-xl font-semibold tabular-nums">{{ result.risk_score }}<span class="text-sm font-normal text-muted"> / 100 {{ result.risk_level|lower }}</span></dd></div>
+      <div><dt class="text-muted">Time</dt><dd class="text-xl font-semibold tabular-nums">{{ result.processing_time_ms|floatformat:1 }}<span class="text-sm font-normal text-muted"> ms</span></dd></div>
+    </dl>
+    {% if result.decision != result.evaluated_decision %}
+      <p class="border-t border-line px-4 py-2">Monitor mode: an enforcing policy would decide {% include "components/decision.html" with value=result.evaluated_decision %}</p>
+    {% endif %}
+    {% if not result.scan_complete %}
+      <p class="alert alert-error m-3" role="alert">At least one detector did not finish, so this result is incomplete.</p>
+    {% endif %}
+    {% if result.reasons %}<p class="border-t border-line px-4 py-2 text-muted">Because of: {{ result.reasons|join:", " }}</p>{% endif %}
+  </div>
+
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <caption class="px-3 pt-3 pb-2 text-left font-semibold">Findings</caption>
+      <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col" class="text-right">Confidence</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+        {% for finding in findings %}
+          <tr>
+            <td>
+              <p class="font-medium">{{ finding.type }}</p>
+              {% if finding.explanation %}<p class="text-muted">{{ finding.explanation }}</p>{% endif %}
+              {% if finding.evidence %}<p><code>{{ finding.evidence }}</code></p>{% endif %}
+            </td>
+            <td>{{ finding.severity|title }}</td>
+            <td class="text-right tabular-nums">{{ finding.confidence|floatformat:2 }}</td>
+            <td>{% include "components/decision.html" with value=finding.action %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-muted">Nothing found, so every policy allows this text: a policy only decides what happens with findings. That does not prove the text is safe. If it should have been found, add a pattern under Detection rules.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if hidden_findings %}<p class="border-t border-line px-3 py-2 text-muted">{{ hidden_findings }} more are in the JSON response.</p>{% endif %}
+  </div>
+
+  {% if result.sanitized_content is not None %}
+    <div class="card grid gap-px bg-line sm:grid-cols-2">
+      <div class="min-w-0 bg-white p-3"><h2 class="mb-1">Original</h2><pre class="font-mono text-[0.8125rem] break-words whitespace-pre-wrap">{{ original }}</pre></div>
+      <div class="min-w-0 bg-white p-3"><h2 class="mb-1">Sanitized</h2><pre class="font-mono text-[0.8125rem] break-words whitespace-pre-wrap">{{ result.sanitized_content }}</pre></div>
+    </div>
+  {% endif %}
+
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <caption class="px-3 pt-3 pb-2 text-left font-semibold">Detectors</caption>
+      <thead><tr><th scope="col">Detector</th><th scope="col">Status</th><th scope="col">Version</th><th scope="col" class="text-right">Time</th></tr></thead>
+      <tbody>
+        {% for run in result.detectors %}
+          <tr>
+            <td>{{ run.name }}</td>
+            <td><span class="badge {% if run.status == 'OK' %}badge-ok{% elif run.status == 'NOT_APPLICABLE' %}badge-neutral{% else %}badge-bad{% endif %}">{{ run.status }}</span></td>
+            <td class="text-muted">{{ run.version|default_if_none:"" }}</td>
+            <td class="text-right tabular-nums">{{ run.duration_ms|floatformat:2 }} ms</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <details class="card">
+    <summary class="cursor-pointer px-3 py-2 font-semibold">JSON response</summary>
+    <pre class="overflow-x-auto border-t border-line p-3 font-mono text-xs">{{ response_json }}</pre>
+  </details>
+</div>

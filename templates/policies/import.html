@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Import policy{% endblock %}
+{% block content %}
+  <h1 class="mb-1">Import policy</h1>
+  <p class="mb-4 text-muted">If a policy with the same name exists, this becomes a new version that you can try before activating it.</p>
+  <form method="post" class="card max-w-3xl space-y-4 p-4" novalidate>
+    {% include "components/form_body.html" %}
+    <div class="flex gap-2"><button type="submit" class="btn btn-primary">Import</button><a class="btn" href="{% url 'policies:list' organization.slug %}">Cancel</a></div>
+  </form>
+{% endblock %}

@@ -1,0 +1,18 @@
+<div id="{{ list_id }}" class="card overflow-x-auto"{% if poll %} hx-get="{{ request.get_full_path }}" data-quiet hx-trigger="every 2s" hx-target="this" hx-swap="outerHTML"{% endif %}>
+  <table class="table">
+    <thead><tr><th scope="col">File</th><th scope="col">Project</th><th scope="col">Type</th><th scope="col" class="text-right">Size</th><th scope="col">Uploaded (UTC)</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for document in documents %}
+        <tr>
+          <td class="break-all"><a class="font-medium" href="{{ document.get_absolute_url }}">{{ document.filename }}</a></td>
+          <td>{{ document.project.name }}</td>
+          <td>{{ document.file_type|upper }}</td>
+          <td class="text-right whitespace-nowrap">{{ document.size|filesizeformat }}</td>
+          <td class="whitespace-nowrap">{{ document.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{% include "documents/partials/status.html" %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">{% if request.GET.q or request.GET.status %}No document matches.{% else %}No documents yet.{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% include "components/pagination.html" %}
+</div>

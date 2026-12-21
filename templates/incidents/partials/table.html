@@ -1,0 +1,23 @@
+<div id="{{ list_id }}" class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Threat and what was found</th><th scope="col">Where it came from</th><th scope="col">Severity</th><th scope="col">Project</th><th scope="col">Status</th><th scope="col">Assigned to</th><th scope="col" class="text-right">Occurrences</th><th scope="col">Last seen (UTC)</th></tr></thead>
+    <tbody>
+      {% for incident in incidents %}
+        <tr>
+          <td>
+            <a class="font-medium" href="{{ incident.get_absolute_url }}">{{ incident.get_category_display }}</a>
+            {% with found=incident.findings %}<p class="text-muted">{% for item in found|slice:":2" %}{{ item.explanation|default:item.type }} {% endfor %}{% if found|length > 2 %}And {{ found|length|add:"-2" }} more.{% endif %}</p>{% endwith %}
+          </td>
+          <td>{% include "components/origin.html" with origin=incident.latest.origin %}</td>
+          <td>{% include "components/severity.html" with value=incident.severity %}</td>
+          <td>{{ incident.project.name }}</td>
+          <td>{{ incident.get_status_display }}</td>
+          <td>{% if incident.assignee %}{{ incident.assignee.email }}{% else %}<span class="text-muted">Nobody</span>{% endif %}</td>
+          <td class="text-right tabular-nums">{{ incident.occurrences }}</td>
+          <td class="whitespace-nowrap">{{ incident.last_seen_at|date:"Y-m-d H:i:s" }}</td>
+        </tr>
+      {% empty %}<tr><td colspan="8" class="text-muted">No incident matches.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% include "components/pagination.html" %}
+</div>

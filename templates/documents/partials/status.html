@@ -1,0 +1,1 @@
+<span class="badge {% if document.status == 'APPROVED' %}badge-ok{% elif document.status == 'REJECTED' or document.status == 'QUARANTINED' %}badge-bad{% elif document.status == 'FAILED' %}badge-warn{% else %}badge-neutral{% endif %}">{{ document.get_status_display }}</span>

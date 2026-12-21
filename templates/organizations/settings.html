@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load tabs %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+  <div class="mb-5">{% tab_intro "settings" %}</div>
+  <div class="card max-w-md">
+    <form method="post" class="space-y-4 px-4 py-4">
+      {% include "components/form_body.html" %}
+      <p class="text-muted">Slug: <code>{{ organization.slug }}</code>. It cannot be changed because links depend on it.</p>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load tabs %}
+{% block title %}Owner{% endblock %}
+{% block content %}
+  <div class="mb-5">{% tab_intro "owner" %}</div>
+  <section class="card flex max-w-3xl flex-wrap items-start gap-5 p-5" aria-label="{{ owner.name }}">
+    <span class="owner-initials" aria-hidden="true">{{ owner.initials }}</span>
+    <div class="min-w-0">
+      <h2 class="text-xl">{{ owner.name }}</h2>
+      <p class="font-medium text-accent">{{ owner.roles|join:" | " }}</p>
+      <p class="text-muted">{{ owner.experience }}</p>
+      <p class="mt-4 flex flex-wrap items-center gap-x-2"><span class="text-muted">Email</span> <a class="break-all" href="mailto:{{ owner.email }}">{{ owner.email }}</a>
+        <button type="button" class="icon-btn" data-copy-text="{{ owner.email }}" title="Copy email address" aria-label="Copy email address">{% include "components/icon.html" with name="copy" %}</button></p>
+    </div>
+  </section>
+  <p class="mt-4 text-muted">© {{ owner.since }} {{ owner.name }}. What others may do with Aegivorn is explained under <a href="{% url 'about' organization.slug %}#license">License</a>.</p>
+{% endblock %}

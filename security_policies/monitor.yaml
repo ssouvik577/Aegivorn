@@ -1,0 +1,107 @@
+# The default policy in monitor mode.
+name: monitor-policy
+version: 4
+description: Reports what the default policy would do without enforcing it.
+mode: monitor
+
+detectors:
+  prompt_injection:
+    mandatory: true
+    threshold: 0.7
+    flag_threshold: 0.4
+    action: block
+
+  jailbreak:
+    mandatory: true
+    threshold: 0.7
+    flag_threshold: 0.4
+    action: block
+
+  pii:
+    mandatory: true
+    threshold: 0.6
+    flag_threshold: 0.5
+    action: sanitize
+    strategy: replace
+
+  secrets:
+    mandatory: true
+    threshold: 0.7
+    flag_threshold: 0.5
+    action: block
+
+  restricted_terms:
+    mandatory: true
+    action: block
+
+  # Rules that the organization adds itself.
+  custom_rules:
+    mandatory: true
+    action: block
+
+  # Passages of texts that the organization protects, such as its system prompts.
+  protected_content:
+    mandatory: true
+    action: block
+
+  # Applies to tool calls of AI agents only, also in monitor mode.
+  tool_authorization:
+    mandatory: true
+    action: block
+    type_actions:
+      TOOL_NEEDS_APPROVAL: require_approval
+
+  # These two apply to uploaded files only.
+  document_malware:
+    mandatory: true
+    action: quarantine
+
+  document_structure:
+    mandatory: true
+    threshold: 0.7
+    flag_threshold: 0.4
+    action: block
+
+  obfuscation:
+    threshold: 0.9
+    flag_threshold: 0.5
+    action: flag
+    type_actions:
+      HIDDEN_TAG_TEXT: block
+      EXCESSIVE_ENCODING: block
+
+risk:
+  block_threshold: 80
+  review_threshold: 60
+
+# Words that must not pass, such as code names. Compared without regard to case.
+restricted_keywords: []
+
+allowed_providers: [openai, openai_compatible, ollama, azure_openai, anthropic]
+
+# Every tool is refused until it is listed. See docs/agent-tools.md.
+tools:
+  unknown_tools: block
+  tools: {}
+
+# Stopped texts of this risk or above open an incident.
+incidents:
+  enabled: true
+  min_risk_score: 60
+  always_for: [MALICIOUS_CONTENT]
+
+limits:
+  max_prompt_characters: 100000
+
+documents:
+  allowed_types: [pdf, docx, xlsx, txt, md, csv, json, html]
+  max_size_mb: 10
+  file_retention_days: 7
+
+logging:
+  store_raw_content: false
+  retention_days: 30
+
+failure_behavior:
+  mandatory_detector: fail_closed
+  optional_detector: flag

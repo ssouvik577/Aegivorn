@@ -1,0 +1,23 @@
+<div id="{{ list_id }}" class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Added</th>{% if can.member_manage %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for membership in memberships %}
+        <tr>
+          <td class="font-medium">{{ membership.user.email }}{% if not membership.user.is_active %} <span class="badge badge-neutral">Inactive</span>{% elif not membership.user.has_usable_password %} <span class="badge badge-warn">Invited</span>{% endif %}</td>
+          <td>{{ membership.get_role_display }}</td>
+          <td>{{ membership.created_at|date:"Y-m-d" }}</td>
+          {% if can.member_manage %}
+            <td class="space-x-3 text-right whitespace-nowrap">
+              {% url 'organizations:member_role' organization.slug membership.pk as url %}{% include "components/modal_link.html" with label="Change role" hint=membership.user.email class="" icon="" %}
+              {% url 'organizations:member_remove' organization.slug membership.pk as url %}{% include "components/modal_link.html" with label="Remove" hint=membership.user.email class="link-danger" icon="" %}
+            </td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-muted">{% if request.GET.q %}No member matches this search.{% else %}No members yet.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "components/pagination.html" %}
+</div>

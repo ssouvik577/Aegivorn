@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Deliveries{% endblock %}
+{% block content %}
+  <p class="mb-1"><a href="{{ project.get_absolute_url }}">{{ project.name }}</a></p>
+  <h1 class="mb-1">Deliveries to <code>{{ webhook.host }}</code></h1>
+  <p class="mb-4 text-muted">A failed message is repeated after 1 minute, 5 minutes, 30 minutes and 2 hours. Deliveries are listed for 30 days.</p>
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <thead><tr><th scope="col">Created (UTC)</th><th scope="col">Event</th><th scope="col">Status</th><th scope="col" class="text-right">Attempts</th><th scope="col">Last problem</th><th scope="col">Identifier</th></tr></thead>
+      <tbody>
+        {% for delivery in deliveries %}
+          <tr>
+            <td class="whitespace-nowrap">{{ delivery.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td><code>{{ delivery.event }}</code></td>
+            <td><span class="badge {% if delivery.status == 'DELIVERED' %}badge-ok{% elif delivery.status == 'FAILED' %}badge-bad{% else %}badge-warn{% endif %}">{{ delivery.get_status_display }}</span></td>
+            <td class="text-right tabular-nums">{{ delivery.attempts }}</td>
+            <td>{{ delivery.last_error }}</td>
+            <td><code>{{ delivery.pk }}</code></td>
+          </tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">Nothing was sent yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% include "components/pagination.html" with list_id="main" %}
+  </div>
+{% endblock %}

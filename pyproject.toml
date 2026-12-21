@@ -1,0 +1,132 @@
+[project]
+name = "aegivorn-engine"
+version = "0.1.0"
+description = "Aegivorn: AI security gateway. The base install is the framework-independent engine; the 'server' extra adds the Django gateway."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# The base dependency set is the engine's only. Anything web, database or queue
+# related belongs in the "server" extra so the engine stays embeddable.
+dependencies = [
+    "pydantic>=2.11,<3",
+    "jsonschema>=4.23",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+server = [
+    "argon2-cffi>=25.1",
+    "celery[redis]>=5.5,<6",
+    "django>=5.2,<5.3",
+    "django-csp>=4.0,<5",
+    "django-environ>=0.12",
+    "django-htmx>=1.23",
+    "django-stubs-ext>=5.2",
+    "djangorestframework>=3.16",
+    "drf-spectacular>=0.28",
+    "gunicorn>=23",
+    "psycopg[binary,pool]>=3.2,<4",
+    "redis>=5.2",
+    "uvicorn[standard]>=0.35",
+    "uvicorn-worker>=0.3",
+    "httpx>=0.28",
+    "cryptography>=45",
+    "pypdf>=6",
+    "yara-python>=4.5",
+]
+
+# Runs the optional classifier. See docs/model-evaluation.md before using it.
+model = [
+    "numpy>=2",
+    "onnxruntime>=1.20",
+    "tokenizers>=0.21",
+]
+
+[dependency-groups]
+# Reads the public data sets that accuracy is measured with.
+evaluation = ["pyarrow>=18"]
+dev = [
+    "bandit>=1.8",
+    "django-stubs[compatible-mypy]>=5.2,<5.3",
+    "djangorestframework-stubs[compatible-mypy]>=3.16",
+    "celery-types>=0.23",
+    "pip-audit>=2.9",
+    "pytest>=8.4",
+    "pytest-cov>=6",
+    "pytest-django>=4.11",
+    "ruff>=0.12",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["aegivorn_engine"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".tools", "benchmarks/external", "static/sdk"]
+
+[tool.ruff.lint]
+select = [
+    "A", "ARG", "ASYNC", "B", "BLE", "C4", "DJ", "DTZ", "E", "ERA", "F", "FBT", "G",
+    "I", "LOG", "N", "PERF", "PGH", "PL", "PT", "PTH", "RET", "RUF", "S", "SIM",
+    "T20", "TC", "TID", "TRY", "UP", "W",
+]
+ignore = [
+    "PLR0911", # several early returns read better than nesting
+    "PLR2004", # constants in comparisons are usually clearest in place
+    "TRY003",  # messages at the raise site are fine
+    "TC001", "TC002", "TC003", # Django and Pydantic read annotations at run time
+    "TC006",   # quoting the type in cast() only hides it from readers
+    "TRY400",  # tracebacks are omitted on purpose where input could leak into them
+    "RUF012",  # Django declares Meta options as plain lists
+]
+
+[tool.ruff.lint.per-file-ignores]
+"aegivorn_engine/policies/evaluator.py" = ["ARG002"] # signatures of the interface
+"benchmarks/datasets/build.py" = ["E501"] # one example per line
+"tests/**" = ["S101", "PLR0917", "S603", "PLW1510", "TRY301", "S105", "S106", "ARG", "PLR0913", "FBT"]
+"sdk/python/tests/**" = ["S101", "S105", "S106", "S107", "PLC0415"]
+"examples/**" = ["T201", "PLC0415", "INP001", "ARG002"]
+"apps/**" = ["ARG001", "ARG002"] # signatures imposed by Django and DRF
+"**/migrations/*" = ["ALL"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy", "mypy_django_plugin.main", "mypy_drf_plugin.main"]
+files = ["aegivorn_engine", "apps", "config", "scripts", "docker", "sdk/python/src"]
+mypy_path = ["sdk/python/src"]
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["environ", "yara", "jsonschema", "jsonschema.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.testing"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.testing"
+testpaths = ["tests"]
+pythonpath = [".", "sdk/python/src"]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["aegivorn_engine", "apps"]
+omit = ["*/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@abstractmethod"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", ".tools", "config/settings/testing.py"]

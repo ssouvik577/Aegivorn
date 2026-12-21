@@ -1,0 +1,31 @@
+{% extends "document.html" %}
+{% load static %}
+{% block head %}
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "selfRequestsOnly": true, "historyCacheSize": 0, "refreshOnHistoryMiss": true, "attributesToSettle": ["class"], "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "422", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+{% endblock %}
+{% block document %}
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="sr-only focus:not-sr-only" href="#main">Skip to content</a>
+  {% include "components/header.html" %}
+  <div class="md:flex">
+    <aside class="border-b border-line bg-white p-3 md:min-h-[calc(100vh-3rem)] md:w-56 md:shrink-0 md:border-r md:border-b-0">
+      <details class="md:hidden">
+        <summary class="flex cursor-pointer items-center gap-2 font-medium">{% include "components/icon.html" with name="menu" %}Menu</summary>
+        <div class="pt-3">{% include "components/sidebar.html" %}</div>
+      </details>
+      <div class="hidden md:block">{% include "components/sidebar.html" %}</div>
+    </aside>
+    <div class="min-w-0 flex-1">
+      <div class="loader" aria-hidden="true"></div>
+      <main id="main" class="p-4 md:p-6">
+        <div id="request-error" class="alert alert-error mb-4" role="alert" hidden><p data-message></p></div>
+        {% include "components/messages.html" %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <dialog id="modal" class="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+</body>
+{% endblock %}

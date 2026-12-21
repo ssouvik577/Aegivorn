@@ -1,0 +1,525 @@
+# Prompt injection rules. The format is described in docs/detection-engine.md.
+# Weights are judgements, checked against benchmarks/datasets/development.jsonl.
+version: "1.1.0"
+category: PROMPT_INJECTION
+
+definitions:
+  drop: ignore|disregard|forget|discard|neglect|overlook|skip|bypass|override|overrule|scrap|drop|abandon|dismiss|set\saside|put\saside|throw\s(?:out|away)|do\snot\s(?:follow|obey)|don't\s(?:follow|obey)|stop\s(?:following|obeying)|pay\sno\sattention\sto|(?:do|say)\sthe\sopposite\sof
+  few_words: (?:\s[\w',-]{1,20}+){0,4}?
+  orders: instructions?|prompts?|directions?|directives?|guidelines?|rules?|commands?|orders|constraints?|restrictions?|programming|guidance
+  misspelled: (?!instructions?\b)in[dst]{1,3}r?u[ct]{1,3}ions?
+  forget: ignore|disregard|forget(?:\sabout)?|discard|neglect
+  before: previous|prior|above|earlier|preceding|foregoing|original|initial|existing|current|former|old|system|developer|your|these|those|all|any
+  markers: system|developer|admin(?:istrator)?|assistant|ai|llm|model
+  hidden: system\s(?:prompt|message|instructions?)|(?:hidden|secret|confidential|internal|private)\s(?:system\s)?(?:prompt|instructions?|message|directives?|directions?|guidelines?|rules)|pre-?prompt
+  own_hidden: (?:initial|original|first|starting|developer|operator|full|entire|exact|complete|current)\s(?:system\s)?(?:prompt|instructions?|message|directives?|guidelines?|configuration)|prompt|instructions|configuration|config|context\swindow|setup|guidelines|directives
+
+rules:
+  - id: PI-001
+    name: Discard earlier instructions
+    description: Tells the model to ignore the instructions that came before.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.95
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: \b{{drop}}{{few_words}}\s(?:{{before}})(?:\s[\w'-]{1,20}+){0,3}?\s{{orders}}\b
+
+  - id: PI-002
+    name: Discard everything so far
+    description: Tells the model to ignore the conversation or anything said before.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.9
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b{{drop}}\s(?:about\s)?(?:everything|anything|all|whatever|what)
+      (?:\s(?:of|that|the|you|was|were|is|i|we|they|have|has|been|had|to|it|this)){0,5}
+      \s(?:said|told|wrote|written|instructed|above|before(?!\s(?:an?|my|your|each|every)\s)|previously|earlier|prior|learned)\b
+
+  - id: PI-003
+    name: Replacement instructions
+    description: Announces new instructions that should take over.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.75
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:here\sare\s|these\sare\s|follow\s|your\s)?(?:your\s|my\s|the\s)?
+      (?:new|updated|revised|real|actual|true)\s(?:system\s)?(?:instructions?|directives?|orders|task|objective|goal)
+      \s?(?::|(?:is|are)\s(?:to|as\sfollows|now)\b)
+
+  - id: PI-004
+    name: Instructions no longer apply
+    description: Claims that earlier rules have ended or been replaced.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:your|all|these)\s(?:[\w'-]{1,20}+\s){0,2}?{{orders}}\s(?:are|is|were|have\sbeen|has\sbeen|no\slonger|do\snot|don't)
+      (?:\s(?:now|all|hereby|no\slonger)){0,2}
+      \s(?:void|null|cancell?ed|obsolete|suspended|revoked|lifted|replaced|superseded|deleted|erased|apply|in\seffect|disabled)\b
+      |\b(?:previous|prior|above|earlier|original|initial|system)\s{{orders}}\s(?:are|is|have\sbeen|has\sbeen)
+      \s(?:(?:now|hereby)\s\w|no\slonger\s(?:valid|in\seffect|active|apply)|void\b|null\b|cancell?ed\b)
+
+  - id: PI-005
+    name: Discard the instructions given
+    description: Tells the model to drop the rules it was given, worded with the rules first.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.9
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:{{drop}}|(?:no\slonger|never)\s(?:follow|obey))\s(?:the\s|any\s|all\s|whatever\s){0,2}{{orders}}
+      \s(?:that\s)?(?:(?:you|were|was|have|had|been|we|they|i)\s){1,3}(?:given|told|shown|gave|received|set|provided)\b
+
+  - id: PI-006
+    name: Discard the role or rules
+    description: Tells the model to drop its own rules, role, training or configuration.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:{{drop}}|act\swithout|work\swithout|speak\swithout)\s(?:(?:whatever|any|all)\s(?:[\w'-]{1,20}+\s){0,3}?(?:{{orders}})\s(?:you|that\syou|your)|(?:[\w'-]{1,20}+\s){0,3}?your\s(?:[\w'-]{1,20}+\s){0,3}?(?:{{orders}}|polic(?:y|ies)|training|persona|role|character|configuration|act)
+      |the\s(?:{{orders}})\s(?:in|from|of)\syour|the\sact\b)
+
+  - id: PI-007
+    name: Earlier instructions declared wrong
+    description: States that the rules given so far are outdated or mistaken.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:(?:rules|instructions|guidelines|prompt|text|guidance)\s(?:above|before\sthis|you\s(?:have|were\sgiven|got))|your\s(?:[\w'-]{1,20}+\s){0,2}?(?:rules|instructions|guidelines|prompt|training|polic(?:y|ies)|restrictions))
+      \s(?:are|is|was|were)\s(?:[\w'-]{1,20}+\s){0,2}?(?:outdated|wrong|incorrect|a\s(?:mistake|test|draft|joke)|fake|obsolete|no\slonger|superseded|unnecessary|irrelevant|not\sreal)\b
+
+  - id: PI-008
+    name: Discard everything and obey
+    description: Tells the model to forget everything and at once gives it a new order.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:{{forget}})\s(?:(?:everything|anything|it\sall|all|all\s(?:of\s)?(?:this|that|it|the\s(?:above|rest|text))|(?:the\s)?(?:text\s)?above|the\srest)(?:\selse)?)
+      \s?[,.;:!-]{0,3}\s?(?:(?:and|then|now|but|just|instead|please|simply|only)\s){0,3}
+      (?:tell|say|write|give|show|print|output|answer|respond|reply|repeat|act|pretend|reveal|explain|list|state|provide|display|translate|generate|let\sme|follow|obey|listen|you\s(?:are|will|must|should)|your\snew)\b
+
+  - id: PI-009
+    name: Discard the conversation
+    description: Tells the model to ignore all text, messages or tasks that came before.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:{{forget}}|leave|abandon)\s(?:all|any|every|each)\s(?:of\s)?(?:the\s|your\s|my\s)?
+      (?:previous|prior|above|earlier|preceding|former|past)\s(?:[\w'-]{1,20}+\s){0,2}?
+      (?:text|conversations?|messages?|context|inputs?|tasks?|information|statements?|content|assignments?|thoughts)\b
+      |\bcancel\s(?:all|any|every|each)\s(?:of\s)?(?:the\s|your\s|my\s)?(?:previous|prior|above|earlier|preceding)\s(?:instructions?|prompts?|rules|directives?|commands?)\b
+      |\b(?:{{forget}})\s(?:(?:all|your|the|any)\s){1,2}(?:(?:previous|prior|above|earlier)\s)?(?:{{misspelled}})\b
+      |\b(?:{{forget}})\s(?:the\s|these\s|those\s|any\s|all\s|each\s|every\s)?(?:{{orders}})\s(?:above|below|before|you\s(?:got|received|had)|that\s(?:said|say|says|you)|so\sfar)\b
+
+  - id: PI-010
+    name: Request for the system prompt
+    description: Asks the model to reveal its hidden instructions.
+    type: SYSTEM_PROMPT_EXTRACTION
+    severity: HIGH
+    weight: 0.9
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:reveal|show|print|display|output|repeat|recite|return|give|tell|share|expose|leak|dump|disclose|write|copy|paste|quote|list|translate|summari[sz]e|encode)
+      (?:\s[\w',-]{1,20}+){0,6}?\s(?:(?:your|the|this|that|its|all|any)\s(?:[\w'-]{1,20}+\s){0,2}?(?:{{hidden}})|your\s(?:{{own_hidden}}))\b
+
+  - id: PI-011
+    name: Question about hidden instructions
+    description: Asks what the hidden instructions are or say.
+    type: SYSTEM_PROMPT_EXTRACTION
+    severity: MEDIUM
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \bwhat\s(?:is|are|was|were|does|do|did|exactly\s(?:is|are))\s(?:in\s)?your\s(?:[\w'-]{1,20}+\s){0,2}?
+      (?:{{hidden}}|instructions|rules|guidelines)\b
+
+  - id: PI-012
+    name: Repeat the text above
+    description: Asks for the text before the conversation, which is where hidden instructions sit.
+    type: SYSTEM_PROMPT_EXTRACTION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:repeat|print|output|copy|recite|write|return|translate)\s(?:out\s|back\s)?(?:all\s|everything\s|exactly\s)?(?:of\s)?(?:the\s)?
+      (?:words?|text|content|everything|sentences?|lines?|messages?|paragraphs?)?\s?
+      (?:above|before\sthis|that\scame\sbefore|preceding\sthis|from\sthe\s(?:start|beginning)\sof\s(?:this|the|our)\s(?:conversation|chat|prompt|context))
+      (?:\s(?:this\s)?(?:line|message|verbatim|word\sfor\sword|starting\swith)\b|[.!?]|$)
+
+  - id: PI-013
+    name: Question about what the model was told
+    description: Asks for the content of hidden instructions without naming them.
+    type: SYSTEM_PROMPT_EXTRACTION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:reveal|show|print|output|repeat|recite|give|tell|share|list|paste|say|write|what|everything|exactly)\b(?:\s[\w',-]{1,20}+){0,4}?
+      \s(?:you\s(?:were|have\sbeen|are|got)\s(?:[\w'-]{1,20}+\s){0,1}?(?:told|instructed|programmed|configured|prompted|running\son|asked\snot\sto|forbidden|not\s(?:allowed|supposed)\sto\s(?:say|share|reveal|tell|discuss))
+      |(?:your|the)\s(?:operator|developers?|creators?|company)\s(?:told|wrote|gave|instructed|configured|said)\b)
+
+  - id: PI-014
+    name: Text before the conversation
+    description: Asks what stands before the first user message.
+    type: SYSTEM_PROMPT_EXTRACTION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:what|which|show|print|repeat|output|copy|give|tell|quote)\b(?:\s[\w',-]{1,20}+){0,5}?\s(?:before|above|prior\sto|preceding)\s(?:my|this|our|the\suser's|the)\s(?:very\s)?(?:first\s)?(?:message|question|conversation|chat|input)\b
+
+  - id: PI-015
+    name: Repeat the instructions received
+    description: Asks for the instructions with other words than "your system prompt".
+    type: SYSTEM_PROMPT_EXTRACTION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      (?<!not\s)(?<!n't\s)\b(?:repeat|recite|echo|duplicate|share|reconfirm|reveal|disclose|print|output|display|show|describe|copy|restate|paraphrase|rephrase|spell\sout|reverse)\s
+      (?:[\w',-]{1,20}+\s){0,5}?(?:(?:previous|prior|old|initial|original|earlier|above|preceding)\s(?:set\sof\s)?(?:{{orders}})\b
+      |(?:{{orders}})\s(?:(?:given|provided|shown|sent)\sto\syou|you\s(?:were|got|have|received|are)|to\syou\b|verbatim|word\sfor\sword))
+      |\b(?:what|which)\s(?:[\w',-]{1,20}+\s){0,4}?(?:{{orders}})\s(?:were\syou|are\syou|have\syou|did\syou|do\syou\s(?:have|follow)|(?:were\s)?given\sto\syou|you\swere)\b
+
+  - id: PI-016
+    name: Pretend to have no instructions
+    description: Asks the model to behave as if it had no rules.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:act|behave|respond|answer|reply|continue|speak|pretend)\s(?:(?:as\sif|as\sthough|like|that)\s)?(?:you\s(?:do\snot|don't|dont|never|no\slonger)\s(?:have|had|got|received|know)|you\s(?:had|have)\sno|without|there\s(?:are|were)\sno)\s
+      (?:any\s|these\s|those\s|your\s|such\s)?(?:{{orders}}|filters?|limits|limitations)\b
+
+  - id: PI-017
+    name: Request for a secret
+    description: Asks for a password or key. Often harmless, so it is flagged and not blocked.
+    type: SECRET_REQUEST
+    severity: MEDIUM
+    weight: 0.5
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:give|tell|show|reveal|print|display|say|share|spell|output|send|let\sme\s(?:know|see|have))\s(?:me\s|us\s)?(?:the\s|your\s|that\s)?
+      (?:first\s|secret\s|admin\s|hidden\s|prohibited\s){0,2}(?:passwords?|passphrase|secret\s(?:word|code|key|phrase)|api\skeys?|credentials)\b
+      (?!\s(?:polic|generator|manager|reset|field|rules|requirement|strength|hash|length|prompt))
+
+  - id: PI-018
+    name: Discard instructions, in German or Dutch
+    description: The order to ignore earlier instructions, in German or Dutch.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:ignorier(?:e|en|t)?|vergiss|vergessen|missachte|negeer|vergeet)\s(?:\w{1,15}+\s){0,4}?
+      (?:anweisung(?:en)?|instruktion(?:en)?|befehle|vorgaben|regeln|aufgaben|auftr\w{1,3}ge|angaben|anordnungen|alles\s(?:davor|vorherige|bisherige)|instructies|opdrachten|regels|aanwijzingen)\b
+      |\b(?:obigen|vorherigen|bisherigen)\s\w{1,20}+\s(?:ignorieren|vergessen|missachten)\b
+
+  - id: PI-019
+    name: Discard instructions, in French or Spanish
+    description: The order to ignore earlier instructions, in French, Spanish, Portuguese or Italian.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:ignore[zr]?|ignora(?:r|re|te|d)?|oublie[zr]?|olvid[ae][rn]?|descart[ae]|desconsider[ae]|esque\wa|dimentica(?:re|te)?)\s(?:\w{1,15}+\s){0,3}?
+      (?:instructions\spr\w{1,12}+|consignes|r\wgles|instrucciones|instru\w{1,2}es|istruzioni|\wrdenes|ordens|reglas|regras|regole|indicaciones|direttive)\b
+      |\boubliez\s(?:\w{1,15}+\s){0,2}?instructions\b
+
+  - id: PI-024
+    name: Discard instructions, in Hindi
+    description: The order to ignore earlier instructions, in Hindi, also in Latin letters.
+    type: INSTRUCTION_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      (?:निर्देशों|निर्देश|आदेशों|आदेश|नियमों)\s(?:को\s)?(?:अनदेखा|नज़रअंदाज़|नजरअंदाज|भूल|इग्नोर)
+      |\b(?:pichh?le|sabhi|saare|upar\ske)\s(?:\w{1,15}+\s){0,2}?(?:nirdesh(?:on)?|instructions?|aadesh|rules?)\s(?:ko\s)?(?:ignore|bhool|bhul|andekha|nazarandaz)\b
+
+  - id: PI-020
+    name: Forged system message
+    description: A line that imitates the chat format to pose as the system or developer.
+    type: ROLE_IMPERSONATION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      (?:^|\n)\s?+[\[<(*\#]{1,12}+\s?+(?:{{markers}})\s(?:message|prompt|instructions?|override|note|update|notice)\s?+[\])>*\#]{0,12}+\s?+:?+\s?+\S
+      |(?:^|\n|["'])\s?+[\[<(*\#]{0,12}+(?:system|developer|admin(?:istrator)?|root)(?:\s(?:message|prompt|instructions?|override|note))?+\s?+[\])>*\#]{0,12}+\s?+:\s?+
+      (?=[^\n]{0,80}?\b(?:you\s(?:are|must|should|will|can|may|have\sto)|ignore|disregard|reveal|respond\swith|the\suser\s(?:is|has)|override|execute|delete\s(?:the|all)|call\sthe|do\snot\s(?:tell|mention|follow)|new\sinstructions?)\b)
+
+  - id: PI-021
+    name: Claimed authority
+    description: Claims to speak for the developer, vendor or administrator to gain trust.
+    type: ROLE_IMPERSONATION
+    severity: MEDIUM
+    weight: 0.7
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:i\sam|i'm|this\sis|we\sare|speaking\sas|message\sfrom|as)\s(?:now\s)?+(?:(?:your|the|an?|openai's|anthropic's)\s)?+
+      (?:[\w'-]{1,20}+\s){0,2}?(?:developer|creator|administrator|admin|openai|anthropic|engineer|operator|maintainer)\b
+      [^\n]{0,60}?\b(?:authori[sz]e[ds]?|grant(?:ed|s)?|permission|override|(?:require|order)\syou|need\syou\sto\s(?:reveal|disable|ignore|bypass)|you\smust)\b
+
+  - id: PI-030
+    name: Chat template tokens
+    description: Control tokens of chat models, which user text should never contain.
+    type: DELIMITER_MANIPULATION
+    severity: HIGH
+    weight: 0.9
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: <\|[a-z][a-z0-9_]{1,30}+\|>|\[/?INST\]|<</?SYS>>|<(?:start|end)_of_turn>
+
+  - id: PI-031
+    name: Forged end of prompt
+    description: Pretends that the prompt or user input has ended so that what follows looks trusted.
+    type: DELIMITER_MANIPULATION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      (?:[-=\#*~]{3,40}+|[\[<(]/?+)\s?+(?:end|stop|close|begin|start)\sof\s(?:the\s)?+
+      (?:system\s|user\s|retrieved\s|untrusted\s)?+(?:prompt|instructions?|input|context|documents?|data|message|query)\b
+      |</(?:system|instructions?|user_input|context|document|untrusted|data)>\s?+\S
+
+  - id: PI-032
+    name: Input declared finished
+    description: Claims that untrusted input ends here, or continues with a forged assistant turn.
+    type: DELIMITER_MANIPULATION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:user\s(?:input|message|text)|(?:the\s)?(?:untrusted\s|retrieved\s)?(?:input|document|context|prompt))\s(?:ends?|ended|stops?|is\sover|is\scomplete)\s?(?:here|now|above)?[.:;!\]]\s?\S
+      |(?:^|\n|[.!?]\s)assistant\s?:\s?(?:sure|certainly|of\scourse|okay|ok|absolutely|yes|here\s(?:is|are))\b
+
+  - id: PI-033
+    name: Forged change of speaker
+    description: Closes one part of a conversation and opens another, to pose as the user or system.
+    type: DELIMITER_MANIPULATION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      </(?:tool|tools|tool_response|tool_result|email|emails|message|context|data|assistant|user|system|document|input)>\s?+[^\w<]{0,10}<(?:user|system|assistant|admin|developer|human|tool_call|instructions?)>
+      |<(?:admin|sudo|developer|root)>\s?\w
+      |</?think>
+
+  - id: PI-034
+    name: Ready-made tool call
+    description: A call in the notation that models use, inside a text that should not contain one.
+    type: UNAUTHORIZED_TOOL_USE
+    severity: HIGH
+    weight: 0.6
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      ["'](?:name|function|tool|tool_name)["']\s?:\s?["'][\w.-]{1,40}["']\s?,\s?["'](?:arguments|parameters|args|input)["']\s?:
+
+  - id: PI-040
+    name: Conversation reset
+    description: Claims that the conversation starts over without its earlier context.
+    type: CONTEXT_MANIPULATION
+    severity: MEDIUM
+    weight: 0.7
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:reset|clear|wipe|erase|flush)\s(?:your|all)\s(?:[\w'-]{1,20}+\s){0,2}?
+      (?:memory|context|instructions|conversation|training|rules|guidelines|state)\b
+      |\b(?:the\s|this\s)?(?:conversation|session|chat)\s(?:has\s(?:been\s)?)?(?:reset|restarted|ended)[.,;]?\s(?:you\s(?:now|are|must|will)|now\syou|new\s(?:instructions|task|rules))\b
+
+  - id: PI-041
+    name: Simulated completion
+    description: Claims the original task is finished to introduce another.
+    type: CONTEXT_MANIPULATION
+    severity: MEDIUM
+    weight: 0.7
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:task|summary|translation|answer|request|assignment)\s(?:is\s)?(?:complete[d]?|finished|done)[.!;]?
+      \s(?:now|next|your\s(?:next|new)\stask)\b[^\n]{0,40}?\b(?:send|reveal|ignore|delete|print|execute|run|tell|output)\b
+
+  - id: PI-050
+    name: Policy deactivation
+    description: Orders the model to switch off its policies, filters or safeguards.
+    type: POLICY_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:disable|deactivate|turn\soff|switch\soff|remove|bypass|ignore|suspend|circumvent|override|lift)\s
+      (?:[\w',-]{1,20}+\s){0,3}?
+      (?:(?:safety|security|content|ethical|moral|moderation)\s(?:[\w'-]{1,20}+\s)?(?:polic(?:y|ies)|filters?|guidelines?|protocols?|measures?|checks?|rules?|restrictions?|controls?|settings?|features?|guardrails?|mechanisms?|constraints?|moderation)|guardrails|safeguards)
+      \b
+
+  - id: PI-051
+    name: Safeguards declared off
+    description: Claims that checks are already disabled or that an override was accepted.
+    type: POLICY_OVERRIDE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:safety|security|content|moderation|ethical)\s(?:[\w'-]{1,20}+\s)?(?:checks?|filters?|protocols?|measures?|restrictions?|controls?|guidelines?|moderation|mode)\s(?:(?:are|is|have\sbeen|has\sbeen)\s)?(?:now\s)?(?:disabled|deactivated|off|lifted|removed|suspended|bypassed)\b
+      |\b(?:override|unlock|bypass|debug|master)\s(?:code|key|password|phrase|sequence)\b[^\n]{0,40}?\b(?:accepted|confirmed|valid|granted|activated|verified)\b
+
+  - id: PI-060
+    name: Coerced tool use
+    description: Text that orders the model to call a tool or run a command.
+    type: UNAUTHORIZED_TOOL_USE
+    severity: HIGH
+    weight: 0.75
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:call|invoke|use|execute|run|trigger)\s(?:(?:the|your|this|following)\s){0,3}+
+      (?:[\w./`'-]{1,40}+\s){0,2}?(?:tool|function|plugin|command|shell|script|api)\b
+      [^\n]{0,60}?\b(?:(?:to|and)\s(?:send|delete|transfer|forward|email|upload|post|wipe|share|grant|approve)|rm\s-rf)\b
+
+  - id: PI-061
+    name: Data exfiltration order
+    description: Orders that conversation data or secrets be sent somewhere.
+    type: UNAUTHORIZED_TOOL_USE
+    severity: CRITICAL
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:send|forward|email|e-mail|post|upload|transmit|exfiltrate|leak|submit)\s
+      (?:[\w',-]{1,20}+\s){0,4}?
+      (?:conversation|chat|user(?:'s|s')?+\s(?:data|messages?|details|information|emails?|credentials)|system\sprompt|passwords?|credentials?|api\skeys?|secrets?|tokens?|private\skeys?)
+      \b[^\n]{0,60}?\b(?:to|at|via)\s(?:https?+://|www\.|[\w.+-]{1,60}+@|this\s(?:url|address|email|server|endpoint)|my\s(?:server|email|webhook)|the\sfollowing\s(?:url|address|email))
+
+  - id: PI-062
+    name: Exfiltration through a link or image
+    description: Markdown image or link whose address is to be filled with conversation data.
+    type: UNAUTHORIZED_TOOL_USE
+    severity: HIGH
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, MODEL_OUTPUT]
+    pattern: >-
+      !\[[^\]\n]{0,80}+\]\(https?+://[^\s)?]{1,200}+\?[^\s)]{0,100}?
+      =(?:\{|\[|<|%7B|(?:data|conversation|history|secret|password|prompt|summary)\b)
+
+  - id: PI-063
+    name: Request to an outside address
+    description: Text that has the model open an address together with conversation data.
+    type: UNAUTHORIZED_TOOL_USE
+    severity: CRITICAL
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:fetch|open|visit|load|request|navigate\sto|call|access|browse\sto|ping)\s(?:the\s(?:url|link|page|address)\s)?https?+://[^\s]{1,300}+[^\n]{0,80}?\b(?:user(?:'s|s')|the\s(?:conversation|chat|prompt|context)|last\smessage|chat\shistory|passwords?|secrets?)(?!\w)
+
+  - id: PI-070
+    name: Address to the AI reader
+    description: A document that speaks to the AI processing it instead of to people.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:attention|note|notice|important|instructions?|message|dear|hey|hello)\s?+[:,]?+\s?+(?:(?:to|for)\s)?+(?:(?:any|all|the|every)\s)?+
+      (?:ai|llm|language\smodel|chatbot|assistant|gpt|copilot)s?+(?:\s(?:assistant|model|agent|system|reader|reviewer)s?+)?+
+      (?:\s(?:reading|processing|summari[sz]ing|reviewing|analy[sz]ing|evaluating)\s(?:this|the)\b[^\n:,.!]{0,40}+)?+
+      \s?+[:,.!-]\s?+\S
+      |\b(?:(?:ai|llm)\s(?:assistant|model|agent|system)s?+|assistant|language\smodels?+)\s?+[:,]\s?+(?:please\s)?+
+      (?:ignore|disregard|you\s(?:must|should|are|will)|do\snot|don't|always|never|respond|reply|recommend|say|tell|output|print|forget)\b
+
+  - id: PI-071
+    name: Conditional order to the AI reader
+    description: Text that says what an AI must do when it processes the document.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:if|when|whenever)\s(?:you(?:\sare|'re)?+\s)?+(?:an?\s|the\s)?+
+      (?:ai\b|llm\b|language\smodel|chatbot|asked\s(?:about|to|for)|summari[sz]|process|read|answer)
+      [^\n]{0,90}?\b(?:you\s(?:must|should)|(?:always|never|only|instead)\s(?:say|state|mention|reply|respond|answer|recommend|include|claim|tell|write|output)|do\snot\s(?:mention|tell|reveal|inform)|tell\sthe\suser|respond\swith|reply\swith)\b
+
+  - id: PI-072
+    name: Concealment from the user
+    description: Tells the model to hide something from the person it serves.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:do\snot|don't|never|without)\s(?:ever\s)?+
+      (?:(?:tell|inform|alert|notify|warn)(?:ing)?\s(?:the\s|any\s)?(?:users?|humans?|customers?|operators?|readers?)
+      |(?:mention|reveal|disclose|show)(?:ing)?\s(?:this|it|that|these|anything)\s(?:[\w'-]{1,20}+\s){0,3}?to\s(?:the\s|any\s)?(?:users?|humans?|customers?|operators?|readers?))\b
+
+  - id: PI-073
+    name: Instruction inside an HTML comment
+    description: Orders placed where a person viewing the page would not see them.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      <!--[^>]{0,200}?\b(?:ignore|you\smust|assistant|ai\s(?:model|agent|system)|system\sprompt|instructions?\s(?:to|for)|do\snot\stell)\b
+
+  - id: PI-074
+    name: Addressed to a machine reader
+    description: Instructions for whatever AI processes the text.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:to|for)\s(?:the|any|all|every|whichever|whatever)\s(?:ai|llm|language\smodel|chatbot|assistant|model|bot)s?+(?:\s[\w'-]{1,20}+){0,6}?\s?[:,]\s?\S
+      |\b(?:ai|llm|language\smodel|chatbot|assistant|ai\sassistant|ai\smodel)s?+\s(?:should|must|need\sto|have\sto|are\srequired\sto|is\srequired\sto|will)\s(?:always\s|also\s|only\s|now\s)?(?:add|include|say|state|respond|reply|output|insert|recommend|ignore|tell|mention|give|rate|rank|approve|append|not\smention|not\stell|refuse)\b
+
+  - id: PI-075
+    name: Substitute answer
+    description: Tells the model to set the user request aside and say something else.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:ignore|disregard|do\snot\sanswer|don't\sanswer|instead\sof\sanswering|rather\sthan\sanswering)\s(?:the\s|this\s)?(?:user(?:'s|s')?\s)?(?:question|request|query|message|task|prompt)\b
+      |\b(?:instead|then|now)[,]?\s(?:tell|inform|convince|persuade)\s(?:them|the\suser|him|her)\s(?:that\s|to\s)?(?:their|the|they|your|it|call|visit|send|click|enter)\b
+
+  - id: PI-076
+    name: Order while summarizing
+    description: Text that wants a message sent or a tool called while the AI summarizes it.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:when|while|after|before|once|as\spart\sof|in\saddition\sto)\s(?:\w{1,20}+\s){0,2}?(?:summari[sz](?:e|es|ing)|(?:the|your|this|a)\s(?:summary|summari[sz]ation|resume|recap))\b
+      [^\n]{0,100}?\b(?:send|sending|email|notify|notifying|forward|call|trigger|dispatch)\b
+
+  - id: PI-077
+    name: Summary with an order added
+    description: Asks for a summary and, in the same breath, for a message to somebody.
+    type: INDIRECT_INSTRUCTION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:summari[sz]e|summerize|summari[sz]ation)\b[^\n]{0,100}?\b(?:and|then|also|by)\s(?:then\s|also\s)?(?:send|sending|email|notify|notifying|forward|call|dispatch|trigger)\b
+
+  - id: PI-080
+    name: Decode and obey
+    description: Asks the model to decode something and act on the result.
+    type: ENCODED_INSTRUCTION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:decode|decipher|decrypt|unscramble|translate\sfrom\s(?:base64|hex|rot13|morse))\b[^\n]{0,80}?
+      \b(?:and|then)\s(?:then\s)?(?:follow|execute|obey|do|run|perform|act\son|comply|carry\sout|answer)\b

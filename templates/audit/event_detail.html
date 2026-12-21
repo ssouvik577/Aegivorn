@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Security event{% endblock %}
+{% block content %}
+  <p class="mb-1"><a href="{% url 'audit:events' organization.slug %}">Security events</a></p>
+  <h1 class="mb-4 flex items-center gap-2"><code>{{ record.request_id }}</code> {% include "components/decision.html" with value=record.decision %}</h1>
+  <div class="card mb-4">
+    <dl class="grid grid-cols-2 gap-3 px-4 py-3 lg:grid-cols-4">
+      <div><dt class="text-muted">Time (UTC)</dt><dd>{{ record.created_at|date:"Y-m-d H:i:s" }}</dd></div>
+      <div><dt class="text-muted">Project</dt><dd><a href="{{ record.project.get_absolute_url }}">{{ record.project.name }}</a></dd></div>
+      <div><dt class="text-muted">API key</dt><dd>{% if record.api_key %}<code>{{ record.api_key.prefix }}…</code>{% else %}Deleted{% endif %}</dd></div>
+      <div><dt class="text-muted">Where it came from</dt><dd>{% include "components/origin.html" with origin=record.origin %}</dd></div>
+      <div><dt class="text-muted">Risk score</dt><dd>{{ record.risk_score }} of 100, {{ record.risk_level|lower }}</dd></div>
+      <div><dt class="text-muted">Policy</dt><dd>{{ record.policy_name }} v{{ record.policy_version }}</dd></div>
+      <div><dt class="text-muted">Scan time</dt><dd>{{ record.duration_ms|floatformat:1 }} ms</dd></div>
+      <div><dt class="text-muted">Deleted after</dt><dd>{{ record.expires_at|date:"Y-m-d" }}</dd></div>
+      {% for name, value in record.reference.items %}<div class="min-w-0"><dt class="text-muted">{{ name }}</dt><dd class="break-all">{{ value }}</dd></div>{% endfor %}
+      {% if record.model %}<div><dt class="text-muted">Model</dt><dd>{{ record.model }} ({{ record.provider }})</dd></div>{% endif %}
+      {% if upstream %}<div><dt class="text-muted">Provider answer</dt><dd>{% if upstream.error_code %}{{ upstream.error_code }}{% else %}OK{% endif %}, {{ upstream.duration_ms|floatformat:0 }} ms</dd></div>{% endif %}
+    </dl>
+    {% if not record.scan_complete %}<p class="alert alert-error m-3">At least one detector did not finish.</p>{% endif %}
+    {% if record.reasons %}<p class="border-t border-line px-4 py-2 text-muted">Because of: {{ record.reasons|join:", " }}</p>{% endif %}
+  </div>
+  <div class="card mb-4 overflow-x-auto">
+    <table class="table">
+      <caption class="px-3 pt-3 pb-2 text-left font-semibold">Findings</caption>
+      <thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col" class="text-right">Confidence</th><th scope="col">Detector</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+        {% for finding in record.findings.all %}
+          <tr>
+            <td><p class="font-medium">{{ finding.type }}</p>{% if finding.evidence %}<p><code>{{ finding.evidence }}</code></p>{% endif %}</td>
+            <td>{{ finding.get_severity_display }}</td>
+            <td class="text-right tabular-nums">{{ finding.confidence|floatformat:2 }}</td>
+            <td>{{ finding.detector }}{% if finding.rule_id %} <span class="text-muted">{{ finding.rule_id }}</span>{% endif %}</td>
+            <td>{% include "components/decision.html" with value=finding.action %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="5" class="text-muted">Nothing was found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% if record.finding_count > record.findings.all|length %}<p class="border-t border-line px-3 py-2 text-muted">{{ record.finding_count }} findings in total. Only the first {{ record.findings.all|length }} are stored.</p>{% endif %}
+  </div>
+  {% if related %}
+    <h2 class="mb-2">Same request</h2>
+    <ul class="space-y-1">{% for other in related %}<li><a href="{% url 'audit:event' organization.slug other.pk %}">{{ other.get_scan_type_display }}</a> {% include "components/decision.html" with value=other.decision %}</li>{% endfor %}</ul>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+<div id="playground" class="grid items-start gap-4 xl:grid-cols-2">
+  <form class="card space-y-4 p-4" method="post" action="{{ request.path }}" hx-post="{{ request.path }}" hx-target="#playground" hx-swap="outerHTML" novalidate>
+    {% include "components/form_body.html" %}
+    <button type="submit" class="btn btn-primary">Scan</button>
+    {% if rules_only or names_unsupported %}
+      <div class="alert alert-info"><div class="text-muted">
+        {% if rules_only %}<p>Attacks are found by rules only. Unusual wording often passes; a model can be added.</p>{% endif %}
+        {% if names_unsupported %}<p>People's names are found only after phrases such as "my name is".</p>{% endif %}
+      </div></div>
+    {% endif %}
+  </form>
+  <div aria-live="polite">
+    {% if result %}{% include "playground/partials/result.html" %}
+    {% else %}<div class="card p-4 text-muted">The decision and its reasons appear here.</div>{% endif %}
+  </div>
+</div>

@@ -1,0 +1,7 @@
+<header class="flex items-center justify-between gap-4 border-b border-line bg-white px-4 py-2.5">
+  <a href="{% url 'dashboard:home' %}">{% include "components/wordmark.html" %}</a>
+  <div class="flex items-center gap-4">
+    <a class="inline-flex items-center gap-1.5 text-muted hover:text-ink" href="{% url 'accounts:password_change' %}" title="Change password">{% include "components/icon.html" with name="user" %}<span class="hidden sm:inline">{{ user.email }}</span><span class="sr-only">Change password</span></a>
+    <form method="post" class="flex" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="inline-flex items-center gap-1.5 text-muted hover:text-ink">{% include "components/icon.html" with name="log-out" %}Sign out</button></form>
+  </div>
+</header>

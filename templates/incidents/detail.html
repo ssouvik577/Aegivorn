@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Incident{% endblock %}
+{% block content %}
+  <p class="mb-1"><a href="{% url 'incidents:list' organization.slug %}">Incidents</a></p>
+  <div class="mb-4 flex items-center justify-between gap-4">
+    <h1 class="flex items-center gap-2">{{ incident.get_category_display }} {% include "components/severity.html" with value=incident.severity %}</h1>
+    {% if can.incident_manage %}{% url 'incidents:update' organization.slug incident.pk as url %}{% include "components/modal_link.html" with label="Update" hint="incident" class="btn btn-primary" icon="" %}{% endif %}
+  </div>
+  <dl class="card mb-4 grid grid-cols-2 gap-3 px-4 py-3 lg:grid-cols-4">
+    <div><dt class="text-muted">Status</dt><dd>{{ incident.get_status_display }}</dd></div>
+    <div><dt class="text-muted">Assigned to</dt><dd>{% if incident.assignee %}{{ incident.assignee.email }}{% else %}Nobody{% endif %}</dd></div>
+    <div><dt class="text-muted">Project</dt><dd><a href="{{ incident.project.get_absolute_url }}">{{ incident.project.name }}</a></dd></div>
+    <div><dt class="text-muted">Latest decision</dt><dd>{% include "components/decision.html" with value=incident.decision %}</dd></div>
+    <div><dt class="text-muted">First seen (UTC)</dt><dd>{{ incident.first_seen_at|date:"Y-m-d H:i:s" }}</dd></div>
+    <div><dt class="text-muted">Last seen (UTC)</dt><dd>{{ incident.last_seen_at|date:"Y-m-d H:i:s" }}</dd></div>
+    <div><dt class="text-muted">Occurrences</dt><dd>{{ incident.occurrences }}</dd></div>
+    <div><dt class="text-muted">Highest risk score</dt><dd>{{ incident.highest_risk }} of 100</dd></div>
+  </dl>
+  {% if incident.notes %}<h2 class="mb-2">Notes</h2><div class="card mb-4 px-4 py-3 break-words">{{ incident.notes|linebreaks }}</div>{% endif %}
+  <div class="card mb-4 overflow-x-auto">
+    <table class="table">
+      <caption class="px-3 pt-3 pb-2 text-left font-semibold">What was found</caption>
+      <thead><tr><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Severity</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+        {% for item in findings %}
+          <tr>
+            <td><p class="font-medium">{{ item.explanation|default:item.type }}</p><p class="text-muted">{{ item.type }}</p>{% if item.evidence %}<p><code>{{ item.evidence }}</code></p>{% endif %}</td>
+            <td>{% for origin, place in item.places %}<p class="break-all">{% if origin.url %}<a href="{{ origin.url }}">{{ origin.name }}</a>{% else %}{{ origin.name }}{% endif %}{% if place %}, {{ place }}{% endif %}</p>{% empty %}<span class="text-muted">The record has expired</span>{% endfor %}</td>
+            <td>{{ item.severity }}</td>
+            <td>{% include "components/decision.html" with value=item.action %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="border-t border-line px-3 py-2 text-muted">Excerpts are shortened. Personal data and credentials are left out.</p>
+  </div>
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <caption class="px-3 pt-3 pb-2 text-left font-semibold">Each time it happened</caption>
+      <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Where it came from</th><th scope="col">Request</th><th scope="col" class="text-right">Risk</th><th scope="col">Decision</th></tr></thead>
+      <tbody>
+        {% for scan in scans %}<tr><td class="whitespace-nowrap">{{ scan.created_at|date:"Y-m-d H:i:s" }}</td><td>{% include "components/origin.html" with origin=scan.origin %}</td><td><a href="{% url 'audit:event' organization.slug scan.pk %}"><code>{{ scan.request_id|truncatechars:16 }}</code></a></td><td class="text-right tabular-nums">{{ scan.risk_score }}</td><td>{% include "components/decision.html" with value=scan.decision %}</td></tr>
+        {% empty %}<tr><td colspan="5" class="text-muted">The records of these scans have reached the end of their retention.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,418 @@
+{
+  "date": "2026-12-15",
+  "processor": "Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz",
+  "cores": 4,
+  "setup": "Docker Compose on Docker Desktop with 7.7 GB of memory. Web, database, queue, stand-in provider (200 ms) and the load itself share the four cores, next to another idle installation.",
+  "two_web_processes": {
+    "scan of 200 characters": [
+      {
+        "clients": 1,
+        "requests_per_second": 36.0,
+        "p50": 23.1,
+        "p95": 47.9,
+        "p99": 92.7,
+        "outcomes": {
+          "200": 541
+        },
+        "cores": {
+          "web": 0.66,
+          "db": 0.13,
+          "redis": 0.03
+        },
+        "memory_mb": {
+          "web": 206,
+          "db": 47,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 4,
+        "requests_per_second": 74.9,
+        "p50": 46.7,
+        "p95": 91.8,
+        "p99": 134.0,
+        "outcomes": {
+          "200": 1126
+        },
+        "cores": {
+          "web": 1.57,
+          "db": 0.3,
+          "redis": 0.05
+        },
+        "memory_mb": {
+          "web": 214,
+          "db": 56,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 16,
+        "requests_per_second": 75.4,
+        "p50": 195.5,
+        "p95": 365.2,
+        "p99": 458.5,
+        "outcomes": {
+          "200": 1143
+        },
+        "cores": {
+          "web": 1.81,
+          "db": 0.32,
+          "redis": 0.05
+        },
+        "memory_mb": {
+          "web": 221,
+          "db": 80,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 64,
+        "requests_per_second": 67.7,
+        "p50": 783.6,
+        "p95": 2525.8,
+        "p99": 3867.7,
+        "outcomes": {
+          "200": 1049
+        },
+        "cores": {
+          "web": 1.53,
+          "db": 0.29,
+          "redis": 0.05
+        },
+        "memory_mb": {
+          "web": 234,
+          "db": 90,
+          "redis": 8
+        }
+      }
+    ],
+    "scan of 10,000 characters": [
+      {
+        "clients": 1,
+        "requests_per_second": 13.8,
+        "p50": 69.6,
+        "p95": 88.6,
+        "p99": 101.2,
+        "outcomes": {
+          "200": 208
+        },
+        "cores": {
+          "web": 0.92,
+          "db": 0.05,
+          "redis": 0.02
+        },
+        "memory_mb": {
+          "web": 236,
+          "db": 91,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 4,
+        "requests_per_second": 24.5,
+        "p50": 160.7,
+        "p95": 293.6,
+        "p99": 379.2,
+        "outcomes": {
+          "200": 373
+        },
+        "cores": {
+          "web": 1.76,
+          "db": 0.09,
+          "redis": 0.03
+        },
+        "memory_mb": {
+          "web": 239,
+          "db": 91,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 16,
+        "requests_per_second": 24.3,
+        "p50": 641.6,
+        "p95": 993.7,
+        "p99": 1094.1,
+        "outcomes": {
+          "200": 382
+        },
+        "cores": {
+          "web": 1.9,
+          "db": 0.11,
+          "redis": 0.03
+        },
+        "memory_mb": {
+          "web": 248,
+          "db": 91,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 64,
+        "requests_per_second": 23.9,
+        "p50": 2191.4,
+        "p95": 3750.4,
+        "p99": 4370.0,
+        "outcomes": {
+          "200": 425
+        },
+        "cores": {
+          "web": 1.78,
+          "db": 0.1,
+          "redis": 0.02
+        },
+        "memory_mb": {
+          "web": 264,
+          "db": 92,
+          "redis": 8
+        }
+      }
+    ],
+    "chat completion": [
+      {
+        "clients": 1,
+        "requests_per_second": 3.7,
+        "p50": 267.6,
+        "p95": 312.6,
+        "p99": 326.8,
+        "outcomes": {
+          "200": 56
+        },
+        "cores": {
+          "web": 0.27,
+          "db": 0.05,
+          "redis": 0.02
+        },
+        "memory_mb": {
+          "web": 263,
+          "db": 93,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 4,
+        "requests_per_second": 12.9,
+        "p50": 294.6,
+        "p95": 394.1,
+        "p99": 441.2,
+        "outcomes": {
+          "200": 196
+        },
+        "cores": {
+          "web": 0.62,
+          "db": 0.13,
+          "redis": 0.04
+        },
+        "memory_mb": {
+          "web": 265,
+          "db": 95,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 16,
+        "requests_per_second": 32.6,
+        "p50": 483.3,
+        "p95": 708.1,
+        "p99": 895.1,
+        "outcomes": {
+          "200": 500
+        },
+        "cores": {
+          "web": 1.43,
+          "db": 0.29,
+          "redis": 0.05
+        },
+        "memory_mb": {
+          "web": 265,
+          "db": 96,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 64,
+        "requests_per_second": 44.9,
+        "p50": 1356.5,
+        "p95": 1737.9,
+        "p99": 1826.2,
+        "outcomes": {
+          "200": 726
+        },
+        "cores": {
+          "web": 1.83,
+          "db": 0.33,
+          "redis": 0.06
+        },
+        "memory_mb": {
+          "web": 273,
+          "db": 98,
+          "redis": 12
+        }
+      }
+    ]
+  },
+  "four_web_processes": {
+    "scan of 200 characters": [
+      {
+        "clients": 16,
+        "requests_per_second": 81.1,
+        "p50": 163.1,
+        "p95": 423.5,
+        "p99": 669.8,
+        "outcomes": {
+          "200": 988
+        },
+        "cores": {
+          "web": 2.21,
+          "db": 0.41,
+          "redis": 0.06
+        },
+        "memory_mb": {
+          "web": 404,
+          "db": 89,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 64,
+        "requests_per_second": 63.7,
+        "p50": 645.2,
+        "p95": 3048.5,
+        "p99": 4051.8,
+        "outcomes": {
+          "200": 820
+        },
+        "cores": {
+          "web": 1.6,
+          "db": 0.27,
+          "redis": 0.04
+        },
+        "memory_mb": {
+          "web": 406,
+          "db": 96,
+          "redis": 11
+        }
+      }
+    ],
+    "scan of 10,000 characters": [
+      {
+        "clients": 16,
+        "requests_per_second": 24.5,
+        "p50": 516.1,
+        "p95": 1468.8,
+        "p99": 1753.5,
+        "outcomes": {
+          "200": 325
+        },
+        "cores": {
+          "web": 2.6,
+          "db": 0.17,
+          "redis": 0.04
+        },
+        "memory_mb": {
+          "web": 431,
+          "db": 97,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 64,
+        "requests_per_second": 22.1,
+        "p50": 2465.5,
+        "p95": 4725.3,
+        "p99": 5628.8,
+        "outcomes": {
+          "200": 304
+        },
+        "cores": {
+          "web": 2.72,
+          "db": 0.27,
+          "redis": 0.04
+        },
+        "memory_mb": {
+          "web": 468,
+          "db": 143,
+          "redis": 8
+        }
+      }
+    ],
+    "chat completion": [
+      {
+        "clients": 16,
+        "requests_per_second": 34.4,
+        "p50": 420.3,
+        "p95": 755.2,
+        "p99": 933.1,
+        "outcomes": {
+          "200": 427
+        },
+        "cores": {
+          "web": 1.65,
+          "db": 0.37,
+          "redis": 0.06
+        },
+        "memory_mb": {
+          "web": 463,
+          "db": 149,
+          "redis": 8
+        }
+      },
+      {
+        "clients": 64,
+        "requests_per_second": 52.4,
+        "p50": 1167.9,
+        "p95": 1827.5,
+        "p99": 2395.4,
+        "outcomes": {
+          "200": 683
+        },
+        "cores": {
+          "web": 2.32,
+          "db": 0.46,
+          "redis": 0.08
+        },
+        "memory_mb": {
+          "web": 470,
+          "db": 153,
+          "redis": 8
+        }
+      }
+    ]
+  },
+  "through_nginx": {
+    "clients": 32,
+    "answered_per_second": 58.6,
+    "outcomes": {
+      "200": 605,
+      "429": 149
+    }
+  },
+  "documents": {
+    "note": "without ClamAV",
+    "one_by_one_seconds": {
+      "txt 8 kB": 1.14,
+      "pdf 3 kB": 1.12
+    },
+    "twenty_at_once_per_second": 1.8
+  },
+  "pages_ms": {
+    "10000": {
+      "analytics 7 days": 45,
+      "analytics 90 days": 89,
+      "security events": 56,
+      "overview 30 days": 46
+    },
+    "100000": {
+      "analytics 7 days": 99,
+      "analytics 90 days": 475,
+      "security events": 53,
+      "overview 30 days": 161
+    },
+    "1000000": {
+      "analytics 7 days": 1090,
+      "analytics 90 days": 4013,
+      "security events": 105,
+      "overview 30 days": 1214
+    }
+  }
+}

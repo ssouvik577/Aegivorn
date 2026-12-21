@@ -1,0 +1,49 @@
+<div id="{{ list_id }}" class="space-y-4">
+  <div class="flex items-center justify-between gap-4">
+    <p class="text-muted">{{ project_count }} active project{{ project_count|pluralize }}, {{ key_count }} usable API key{{ key_count|pluralize }}{% if can.event_view %}, <a href="{% url 'incidents:list' organization.slug %}">{{ open_incidents }} open incident{{ open_incidents|pluralize }}</a>{% endif %}</p>
+    <nav class="flex gap-1" aria-label="Period" hx-target="#{{ list_id }}" hx-swap="outerHTML" hx-push-url="true">
+      {% for value, label in periods.items %}<a class="btn{% if value == days %} btn-selected{% endif %}" href="{{ request.path }}?days={{ value }}" hx-get="{{ request.path }}?days={{ value }}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+  </div>
+  <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="stat"><dt>Scans</dt><dd>{{ stats.total }}</dd></div>
+    <div class="stat"><dt>Passed unchanged</dt><dd>{{ stats.allowed }}</dd></div>
+    <div class="stat"><dt>Masked</dt><dd>{{ stats.sanitized }}</dd></div>
+    <div class="stat"><dt>Stopped</dt><dd>{{ stats.blocked }}</dd></div>
+    <div class="stat"><dt>Critical risk</dt><dd>{{ stats.critical }}</dd></div>
+    <div class="stat"><dt>Incomplete scans</dt><dd>{{ stats.incomplete }}</dd></div>
+    <div class="stat"><dt>Average scan time</dt><dd>{% if stats.average_ms is None %}–{% else %}{{ stats.average_ms|floatformat:1 }} ms{% endif %}</dd></div>
+    <div class="stat"><dt>95% of scans within</dt><dd>{% if stats.p95_ms is None %}–{% else %}{{ stats.p95_ms|floatformat:1 }} ms{% endif %}</dd></div>
+  </dl>
+  <div class="grid items-start gap-4 lg:grid-cols-3">
+    <div class="card overflow-x-auto lg:col-span-2">
+      <table class="table">
+        <caption class="px-3 pt-3 pb-2 text-left font-semibold">Recent scans with findings</caption>
+        <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Project</th><th scope="col">Threats</th><th scope="col" class="text-right">Risk</th><th scope="col">Decision</th></tr></thead>
+        <tbody>
+          {% for record in recent %}
+            <tr>
+              <td class="whitespace-nowrap"><a href="{% url 'audit:event' organization.slug record.pk %}">{{ record.created_at|date:"Y-m-d H:i:s" }}</a></td>
+              <td>{{ record.project.name }}</td>
+              <td>{% for category in record.categories %}{% if category %}<span class="badge badge-neutral">{{ category }}</span> {% endif %}{% endfor %}</td>
+              <td class="text-right tabular-nums">{{ record.risk_score }}</td>
+              <td>{% include "components/decision.html" with value=record.decision %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-muted">{% if stats.total %}No scan in this period had findings.{% else %}No scans in this period. Playground scans are not counted.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card overflow-x-auto">
+      <table class="table">
+        <caption class="px-3 pt-3 pb-2 text-left font-semibold">Scans by threat</caption>
+        <thead><tr><th scope="col">Threat</th><th scope="col" class="text-right">Scans</th></tr></thead>
+        <tbody>
+          {% for threat in threats %}<tr><td>{{ threat.category }}</td><td class="text-right tabular-nums">{{ threat.scans }}</td></tr>
+          {% empty %}<tr><td colspan="2" class="text-muted">None.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div id="{{ list_id }}" class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Request</th><th scope="col">Project</th><th scope="col">Where it came from</th><th scope="col">Threats</th><th scope="col" class="text-right">Risk</th><th scope="col">Decision</th><th scope="col" class="text-right">Time</th></tr></thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td class="whitespace-nowrap">{{ record.created_at|date:"Y-m-d H:i:s" }}</td>
+          <td><a href="{% url 'audit:event' organization.slug record.pk %}"><code>{{ record.request_id|truncatechars:16 }}</code></a></td>
+          <td>{{ record.project.name }}</td>
+          <td>{% include "components/origin.html" with origin=record.origin %}</td>
+          <td>{% if record.finding_count %}{{ record.finding_count }} finding{{ record.finding_count|pluralize }}{% endif %}</td>
+          <td class="text-right tabular-nums">{{ record.risk_score }}</td>
+          <td>{% include "components/decision.html" with value=record.decision %}{% if record.decision != record.evaluated_decision %} <span class="text-muted">would be {{ record.evaluated_decision }}</span>{% endif %}</td>
+          <td class="text-right whitespace-nowrap tabular-nums">{{ record.duration_ms|floatformat:1 }} ms</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-muted">No scan matches. Scans made in the playground are not recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "components/pagination.html" %}
+  {% if can.audit_view and records %}{% include "components/export.html" %}{% endif %}
+</div>

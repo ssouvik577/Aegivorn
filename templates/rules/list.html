@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load tabs %}
+{% block title %}Detection rules{% endblock %}
+{% block content %}
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+    {% tab_intro "rules" %}
+    {% if can.policy_manage %}{% url 'rules:create' organization.slug as url %}{% include "components/modal_link.html" with label="New rule" class="btn btn-primary" icon="plus" %}{% endif %}
+  </div>
+  <h2 class="mb-2">Your own rules</h2>
+  <div class="card mb-6 overflow-x-auto">
+    <table class="table">
+      <thead><tr><th scope="col">Rule</th><th scope="col">Pattern</th><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col" class="text-right">Confidence</th><th scope="col">Status</th>{% if can.policy_manage %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for rule in rules %}
+          <tr>
+            <td><p class="font-medium">{{ rule.name }}</p><p class="text-muted">{{ rule.identifier }}</p></td>
+            <td><code class="break-all">{{ rule.pattern|truncatechars:80 }}</code></td>
+            <td><p>{{ rule.finding_type }}</p><p class="text-muted">{{ rule.get_category_display }}</p></td>
+            <td>{{ rule.get_severity_display }}</td>
+            <td class="text-right tabular-nums">{{ rule.confidence|floatformat:2 }}</td>
+            <td>{% if rule.enabled %}<span class="badge badge-ok">On</span>{% else %}<span class="badge badge-neutral">Off</span>{% endif %}</td>
+            {% if can.policy_manage %}<td class="space-x-3 text-right whitespace-nowrap">{% url 'rules:edit' organization.slug rule.pk as url %}{% include "components/modal_link.html" with label="Edit" hint=rule.name class="" icon="" %} {% url 'rules:delete' organization.slug rule.pk as url %}{% include "components/modal_link.html" with label="Delete" hint=rule.name class="link-danger" icon="" %}</td>{% endif %}
+          </tr>
+        {% empty %}<tr><td colspan="7" class="text-muted">No rules of your own yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="mb-2 flex items-center justify-between gap-4">
+    <h2>Protected texts</h2>
+    {% if can.policy_manage %}{% url 'rules:protect' organization.slug as url %}{% include "components/modal_link.html" with label="Protect a text" class="btn" icon="plus" %}{% endif %}
+  </div>
+  <p class="mb-2 text-muted">Copied passages of these, such as a leaked system prompt, are recognized in answers and tool calls. Only hashes are stored.</p>
+  <div class="card mb-6 overflow-x-auto">
+    <table class="table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Classification</th><th scope="col" class="text-right">Words</th><th scope="col">Looked for in</th><th scope="col">Added</th>{% if can.policy_manage %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for content in protected %}
+          <tr>
+            <td class="font-medium">{{ content.name }}</td>
+            <td>{{ content.get_classification_display }}</td>
+            <td class="text-right tabular-nums">{{ content.word_count }}</td>
+            <td>{% for type in content.scan_types %}<span class="badge badge-neutral">{{ type }}</span> {% endfor %}</td>
+            <td>{{ content.created_at|date:"Y-m-d" }}</td>
+            {% if can.policy_manage %}<td class="text-right whitespace-nowrap">{% url 'rules:unprotect' organization.slug content.pk as url %}{% include "components/modal_link.html" with label="Remove" hint=content.name class="link-danger" icon="" %}</td>{% endif %}
+          </tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">Nothing is protected yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h2 class="mb-2">Built in</h2>
+  <p class="mb-2 text-muted">These come with Aegivorn and change only with its version. Further checks, such as checksums of card numbers, are part of the program.</p>
+  <div class="space-y-2">
+    {% for set in builtin %}
+      <details class="card">
+        <summary class="cursor-pointer px-3 py-2 font-medium">{{ set.category.value }} <span class="font-normal text-muted">{{ set.rules|length }} rules, version {{ set.version }}</span></summary>
+        <div class="overflow-x-auto border-t border-line">
+          <table class="table">
+            <thead><tr><th scope="col">Rule</th><th scope="col">What it looks for</th><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col" class="text-right">Confidence</th></tr></thead>
+            <tbody>{% for rule in set.rules %}<tr><td class="whitespace-nowrap">{{ rule.id }}</td><td>{{ rule.description }}</td><td>{{ rule.type }}</td><td>{{ rule.severity.value }}</td><td class="text-right tabular-nums">{{ rule.weight|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+{% endblock %}

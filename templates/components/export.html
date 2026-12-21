@@ -1,0 +1,2 @@
+{% querystring export="csv" page=None as csv_query %}{% querystring export="json" page=None as json_query %}
+<p class="flex gap-3 border-t border-line px-3 py-2 text-muted">Export up to 10,000 rows: <a href="{{ request.path }}{{ csv_query }}" download>CSV</a> <a href="{{ request.path }}{{ json_query }}" download>JSON</a></p>

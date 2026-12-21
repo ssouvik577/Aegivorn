@@ -1,0 +1,5 @@
+{% comment %}Fields and errors of any form. The caller supplies the form element.{% endcomment %}
+{% csrf_token %}
+{% for error in form.non_field_errors %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endfor %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}{% include "components/field.html" %}{% endfor %}

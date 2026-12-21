@@ -1,0 +1,42 @@
+{% extends "developers/base.html" %}
+{% block title %}Python SDK{% endblock %}
+{% block page %}
+  <div class="grid items-start gap-5 xl:grid-cols-2">
+    <section class="card min-w-0 p-4">
+      <div class="mb-1 flex items-center justify-between gap-3"><h2>1. Install</h2><a class="btn" href="{{ sdk_url }}" download>{% include "components/icon.html" with name="download" %}Download</a></div>
+      <p class="mb-3 text-muted">Version {{ version }}, for Python 3.10 or later. It comes straight from this installation, so it always fits it.</p>
+      {% with "pip install "|add:sdk_url as command %}{% include "developers/code.html" with code=command %}{% endwith %}
+      <p class="mt-3 mb-2 text-muted">As a line in requirements.txt:</p>
+      {% with "aegivorn-sdk @ "|add:sdk_url as line %}{% include "developers/code.html" with code=line %}{% endwith %}
+    </section>
+    <section class="card min-w-0 p-4">
+      <h2>2. Use</h2>
+      <p class="mt-1 mb-3 text-muted">Go on with the text that you get back. If something was masked, it differs from the original.</p>
+      {% include "developers/code.html" with code=first_steps %}
+    </section>
+  </div>
+
+  <section class="card mt-5 overflow-x-auto">
+    <table class="table">
+      <caption class="px-3 pt-3 pb-2 text-left font-semibold">What it can do</caption>
+      <thead><tr><th scope="col">Call</th><th scope="col">Purpose</th><th scope="col">Permission of the key</th></tr></thead>
+      <tbody>{% for call, purpose, scope in methods %}<tr><td><code>client.{{ call }}</code></td><td>{{ purpose }}</td><td><span class="badge badge-neutral">{{ scope }}</span></td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="border-t border-line px-3 py-2 text-muted"><code>AsyncAegivornClient</code> has the same calls for <code>async</code> code. Every problem is an <code>AegivornError</code>: treat it as “not checked”, and do not use the text.</p>
+  </section>
+
+  <h2 class="mt-6 mb-1">Complete examples</h2>
+  <p class="mb-3 text-muted">Each is a program that runs as it is. Set <code>AEGIVORN_URL</code>, <code>AEGIVORN_API_KEY</code> and, for chats, <code>AEGIVORN_MODEL</code> first.</p>
+  <div class="space-y-2">
+    {% for example in examples %}
+      <details class="card" id="{{ example.name }}">
+        <summary class="cursor-pointer px-4 py-2.5"><span class="font-medium">{{ example.title }}</span> <span class="text-muted">{{ example.text }}</span></summary>
+        <div class="space-y-3 border-t border-line p-4">
+          {% if example.packages %}<p class="text-muted">Also needs: <code>pip install {{ example.packages }}</code></p>{% endif %}
+          {% include "developers/code.html" with code=example.code %}
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+  <p class="mt-5 text-muted">Another language? The <a href="{% url 'developers:reference' organization.slug %}">API reference</a> has samples for Node.js, PHP and cURL, and every other language can send the same requests.</p>
+{% endblock %}

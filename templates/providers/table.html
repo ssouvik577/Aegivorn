@@ -1,0 +1,23 @@
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Address</th><th scope="col">Models</th><th scope="col">Key</th><th scope="col">Status</th>{% if can.provider_manage %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for provider in providers %}
+        <tr>
+          <td class="font-medium">{{ provider.name }}</td>
+          <td>{{ provider.get_kind_display }}</td>
+          <td><code>{{ provider.base_url }}</code></td>
+          <td>{% for name in provider.model_names %}<span class="badge badge-neutral">{{ name }}</span> {% endfor %}</td>
+          <td class="whitespace-nowrap">{% if provider.encrypted_credential %}Stored{% if provider.credential_hint %} <code>…{{ provider.credential_hint }}</code>{% endif %}{% else %}None{% endif %}</td>
+          <td>{% if provider.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+          {% if can.provider_manage %}
+            <td class="space-x-3 text-right whitespace-nowrap">
+              {% url 'providers:edit' organization.slug project.slug provider.pk as url %}{% include "components/modal_link.html" with label="Edit" hint=provider.name class="" icon="" %}
+              {% url 'providers:delete' organization.slug project.slug provider.pk as url %}{% include "components/modal_link.html" with label="Remove" hint=provider.name class="link-danger" icon="" %}
+            </td>
+          {% endif %}
+        </tr>
+      {% empty %}<tr><td colspan="7" class="text-muted">No provider connected. The gateway has nowhere to send requests yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

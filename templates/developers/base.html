@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static tabs %}
+{% block head %}{{ block.super }}
+  <script src="{% static 'js/developers.js' %}" defer></script>{% endblock %}
+{% block content %}
+  <div class="mb-4">{% tab_intro "developers" %}</div>
+  {% with view=request.resolver_match.view_name %}
+    <nav class="tabs mb-5" aria-label="Developers">
+      <a href="{% url 'developers:start' organization.slug %}"{% if view == "developers:start" %} aria-current="page"{% endif %}>Get started</a>
+      <a href="{% url 'developers:reference' organization.slug %}"{% if view == "developers:reference" %} aria-current="page"{% endif %}>API reference</a>
+      <a href="{% url 'developers:sdk' organization.slug %}"{% if view == "developers:sdk" %} aria-current="page"{% endif %}>Python SDK</a>
+    </nav>
+  {% endwith %}
+  {% block page %}{% endblock %}
+{% endblock %}

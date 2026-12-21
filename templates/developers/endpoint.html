@@ -1,0 +1,32 @@
+<details class="card endpoint" id="{{ endpoint.key }}" data-endpoint="{{ endpoint.method }} {{ endpoint.path }} {{ endpoint.summary }} {{ group.title }}">
+  <summary>
+    <span class="method method-{{ endpoint.method|lower }}">{{ endpoint.method }}</span>
+    <code class="min-w-0 break-all">{{ endpoint.path }}</code>
+    <span class="ml-auto text-muted">{{ endpoint.summary }}</span>
+  </summary>
+  <div class="grid gap-6 border-t border-line p-4 xl:grid-cols-2">
+    <div class="min-w-0 space-y-4">
+      {% if endpoint.description %}<p>{{ endpoint.description }}</p>{% endif %}
+      <p class="text-muted">Permission of the key: {% for scope, label in endpoint.scopes %}<span class="badge badge-neutral">{{ scope }}</span> {{ label }}{% empty %}any key{% endfor %}</p>
+      {% if endpoint.path_parameters %}{% include "developers/fields.html" with title="In the address" fields=endpoint.path_parameters %}{% endif %}
+      {% if endpoint.query_parameters %}{% include "developers/fields.html" with title="Filters, after a question mark" fields=endpoint.query_parameters %}{% endif %}
+      {% if endpoint.body %}{% include "developers/fields.html" with title="What you send" fields=endpoint.body %}{% endif %}
+      {% if endpoint.answer %}<details><summary class="cursor-pointer font-medium text-accent">What you get</summary><div class="mt-2">{% include "developers/fields.html" with title="" fields=endpoint.answer answer=True %}</div></details>{% endif %}
+      <details><summary class="cursor-pointer font-medium text-accent">Errors</summary>
+        <table class="table mt-2"><tbody>{% for code, text in endpoint.errors %}<tr><td class="tabular-nums">{{ code }}</td><td>{{ text }}</td></tr>{% endfor %}</tbody></table>
+      </details>
+    </div>
+    <div class="min-w-0 space-y-4">
+      {% include "developers/samples.html" with samples=endpoint.samples %}
+      <form class="space-y-3 rounded border border-line bg-canvas p-3" data-try data-method="{{ endpoint.method }}" data-path="{{ endpoint.path }}">
+        <h3>Try it</h3>
+        {% for field in endpoint.path_parameters %}<div class="field"><label for="{{ endpoint.key }}-{{ field.name }}">{{ field.name }}</label><input id="{{ endpoint.key }}-{{ field.name }}" type="text" data-place="path" name="{{ field.name }}" required spellcheck="false"></div>{% endfor %}
+        {% if endpoint.query_parameters %}<div class="grid gap-3 sm:grid-cols-2">{% for field in endpoint.query_parameters %}<div class="field"><label for="{{ endpoint.key }}-{{ field.name }}">{{ field.name }} <span class="font-normal text-muted">(optional)</span></label>{% if field.choices %}<select id="{{ endpoint.key }}-{{ field.name }}" data-place="query" name="{{ field.name }}"><option value=""></option>{% for choice in field.choices %}<option>{{ choice }}</option>{% endfor %}</select>{% else %}<input id="{{ endpoint.key }}-{{ field.name }}" type="text" data-place="query" name="{{ field.name }}" spellcheck="false">{% endif %}</div>{% endfor %}</div>{% endif %}
+        {% if endpoint.upload %}<div class="field"><label for="{{ endpoint.key }}-file">File</label><input id="{{ endpoint.key }}-file" type="file" name="file" required></div>{% endif %}
+        {% if endpoint.example %}<div class="field"><label for="{{ endpoint.key }}-body">What to send</label><textarea id="{{ endpoint.key }}-body" class="font-mono text-[0.8125rem]" rows="7" spellcheck="false" data-body>{{ endpoint.example }}</textarea></div>{% endif %}
+        <button type="submit" class="btn {% if endpoint.method == 'DELETE' %}btn-danger{% else %}btn-primary{% endif %}">Send</button>
+        <div data-answer aria-live="polite" hidden><p class="mb-1"><span class="badge" data-status></span> <span class="text-muted" data-time></span></p><div class="code"><pre tabindex="0"><code data-result></code></pre></div></div>
+      </form>
+    </div>
+  </div>
+</details>

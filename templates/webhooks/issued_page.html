@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <div class="card mx-auto max-w-md space-y-4 p-4">
+    <h1>{{ title }}</h1>
+    {% include "webhooks/issued.html" %}
+    <a class="btn btn-primary" href="{{ cancel_url }}">Done</a>
+  </div>
+{% endblock %}

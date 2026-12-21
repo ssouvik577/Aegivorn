@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load tabs %}
+{% block title %}Playground{% endblock %}
+{% block content %}
+  <div class="mb-5">{% tab_intro "playground" %}</div>
+  {% include "playground/partials/panel.html" %}
+{% endblock %}

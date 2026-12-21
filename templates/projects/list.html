@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load tabs %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+    {% tab_intro "projects" %}
+    {% if can.project_manage %}{% url 'projects:create' organization.slug as url %}{% include "components/modal_link.html" with label="New project" class="btn btn-primary" icon="plus" %}{% endif %}
+  </div>
+  <form method="get" class="mb-3 flex max-w-lg gap-2" role="search"
+        hx-get="{{ request.path }}" hx-target="#project-list" hx-swap="outerHTML" hx-push-url="true"
+        hx-trigger="submit, change from:find select, input changed delay:300ms from:find input">
+    <input class="input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search by name or slug" aria-label="Search projects">
+    <select class="input max-w-36" name="status" aria-label="Status">
+      <option value="">All</option>
+      <option value="active"{% if request.GET.status == "active" %} selected{% endif %}>Active</option>
+      <option value="inactive"{% if request.GET.status == "inactive" %} selected{% endif %}>Inactive</option>
+    </select>
+    <noscript><button class="btn">Search</button></noscript>
+  </form>
+  {% include list_template %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Aegivorn{% endblock %} · Aegivorn</title>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/loader.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+{% block document %}{% endblock %}
+</html>

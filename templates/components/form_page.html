@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <div class="card mx-auto max-w-md">
+    <h1 class="border-b border-line px-4 py-3">{{ title }}</h1>
+    <form method="post" class="space-y-4 px-4 py-4"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
+      {% if description %}<p class="text-muted">{{ description }}</p>{% endif %}
+      {% include "components/form_body.html" %}
+      <div class="flex justify-end gap-2">
+        <a class="btn" href="{{ cancel_url }}">Cancel</a>
+        <button type="submit" class="btn {% if destructive %}btn-danger{% else %}btn-primary{% endif %}">{{ submit_label }}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

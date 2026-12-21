@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static tabs %}
+{% block title %}Analytics{% endblock %}
+{% block head %}
+  {{ block.super }}
+  <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
+  <script src="{% static 'js/charts.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+  <div class="mb-5">{% tab_intro "analytics" %}</div>
+  <form method="get" class="card mb-4 flex flex-wrap items-end gap-3 p-3" hx-get="{{ request.path }}" hx-target="#{{ list_id }}" hx-swap="outerHTML" hx-push-url="true" hx-trigger="submit, change">
+    <div class="field w-36"><label for="days">Period</label><select id="days" name="days">{% for value, label in periods.items %}<option value="{{ value }}"{% if value == days %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field w-48"><label for="project">Project</label><select id="project" name="project"><option value="">All</option>{% for project in projects %}<option value="{{ project.slug }}"{% if project == selection.project %} selected{% endif %}>{{ project.name }}</option>{% endfor %}</select></div>
+    <noscript><button class="btn">Apply</button></noscript>
+  </form>
+  {% include list_template %}
+{% endblock %}

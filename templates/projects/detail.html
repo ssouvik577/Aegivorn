@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+  <p class="mb-1"><a href="{% url 'projects:list' organization.slug %}">Projects</a></p>
+  <div class="mb-1 flex items-center justify-between gap-4">
+    <h1 class="flex items-center gap-2">{{ project.name }}{% if not project.is_active %} <span class="badge badge-neutral">Inactive</span>{% endif %}</h1>
+    <span class="flex gap-2">
+      {% if can.project_manage %}{% url 'projects:edit' organization.slug project.slug as url %}{% include "components/modal_link.html" with label="Edit project" class="btn" %}{% endif %}
+      {% if can.project_delete %}{% url 'projects:delete' organization.slug project.slug as url %}{% include "components/modal_link.html" with label="Delete project" class="btn link-danger" icon="trash-2" %}{% endif %}
+    </span>
+  </div>
+  {% if project.description %}<p class="text-muted">{{ project.description }}</p>{% endif %}
+  {% if not project.is_active %}<div class="alert alert-warning mt-3">API keys of this project are refused while it is inactive.</div>{% endif %}
+  <div class="mt-6 mb-2 flex items-center justify-between">
+    <h2>Security</h2>
+    {% if can.policy_manage %}{% url 'projects:security' organization.slug project.slug as url %}{% include "components/modal_link.html" with label="Change" hint="project security" class="btn" icon="" %}{% endif %}
+  </div>
+  <dl class="card grid gap-3 px-4 py-3 sm:grid-cols-3">
+    <div><dt class="text-muted">Policy</dt><dd>{% if project.policy %}<a href="{{ project.policy.get_absolute_url }}">{{ project.policy.name }}</a> v{{ project.policy.active_version.number }}{% else %}Built-in default{% endif %}</dd></div>
+    <div><dt class="text-muted">Sensitivity</dt><dd>{{ project.get_sensitivity_display }}</dd></div>
+    <div><dt class="text-muted">System messages</dt><dd>{% if project.trust_system_messages %}Trusted, not checked for attacks{% else %}Checked like user text{% endif %}</dd></div>
+  </dl>
+  <div class="mt-6 mb-2 flex items-center justify-between"><h2>Connect an application</h2></div>
+  <div class="card flex flex-wrap items-center justify-between gap-4 px-4 py-3">
+    <dl class="grid min-w-0 gap-x-8 gap-y-3 sm:grid-cols-2">
+      <div><dt class="text-muted">Address</dt><dd class="whitespace-nowrap"><code>{{ base }}</code> <button type="button" class="icon-btn" data-copy-text="{{ base }}" title="Copy address" aria-label="Copy address">{% include "components/icon.html" with name="copy" %}</button></dd></div>
+      <div><dt class="text-muted">Project ID</dt><dd><code class="break-all">{{ project.pk }}</code> <button type="button" class="icon-btn" data-copy-text="{{ project.pk }}" title="Copy ID" aria-label="Copy project ID">{% include "components/icon.html" with name="copy" %}</button></dd></div>
+    </dl>
+    <span class="flex flex-wrap gap-2"><a class="btn" href="{% url 'developers:start' organization.slug %}">Get started</a><a class="btn" href="{% url 'developers:sdk' organization.slug %}">Python SDK</a><a class="btn" href="{% url 'developers:reference' organization.slug %}">API reference</a></span>
+  </div>
+  {% if can.provider_view %}
+    <div class="mt-6 mb-2 flex items-center justify-between">
+      <h2>Model providers</h2>
+      {% if can.provider_manage %}{% url 'providers:create' organization.slug project.slug as url %}{% include "components/modal_link.html" with label="Connect provider" class="btn" icon="plus" %}{% endif %}
+    </div>
+    {% include "providers/table.html" %}
+  {% endif %}
+  {% if can.webhook_view %}
+    <div class="mt-6 mb-2 flex items-center justify-between">
+      <h2>Webhooks</h2>
+      {% if can.webhook_manage %}{% url 'webhooks:create' organization.slug project.slug as url %}{% include "components/modal_link.html" with label="New webhook" class="btn" icon="plus" %}{% endif %}
+    </div>
+    {% include "webhooks/table.html" %}
+  {% endif %}
+  {% if can.api_key_view %}
+    <div class="mt-6 mb-2 flex items-center justify-between">
+      <h2>API keys</h2>
+      {% if can.api_key_manage %}{% url 'api_keys:create' organization.slug project.slug as url %}{% include "components/modal_link.html" with label="New API key" class="btn btn-primary" icon="plus" %}{% endif %}
+    </div>
+    {% include list_template %}
+  {% endif %}
+{% endblock %}

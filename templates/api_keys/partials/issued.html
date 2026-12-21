@@ -1,0 +1,8 @@
+<div class="alert alert-warning">This is the only time the key is shown. Store it in a secret manager now.</div>
+<div class="field">
+  <label for="issued-key">{{ issued.api_key.name }}</label>
+  <div class="flex gap-2">
+    <input id="issued-key" class="font-mono" type="text" readonly value="{{ issued.plaintext }}" autocomplete="off">
+    <button type="button" class="btn" data-copy="issued-key">Copy</button>
+  </div>
+</div>

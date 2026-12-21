@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ policy.name }}{% endblock %}
+{% block content %}
+  <p class="mb-1"><a href="{% url 'policies:list' organization.slug %}">Security policies</a></p>
+  <div class="mb-1 flex items-center justify-between gap-4">
+    <h1>{{ policy.name }}</h1>
+    {% if can.policy_manage %}<span class="flex gap-2">{% url 'policies:rollback' organization.slug policy.name as url %}{% include "components/modal_link.html" with label="Roll back" class="btn" icon="" %}<a class="btn btn-primary" href="{% url 'policies:edit' organization.slug policy.name %}">Edit</a></span>{% endif %}
+  </div>
+  {% if document.description %}<p class="text-muted">{{ document.description }}</p>{% endif %}
+  <p class="mb-4">Used by {% for project in projects %}<a href="{{ project.get_absolute_url }}">{{ project.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}no project. Assign it under “Security” on a project's page.{% endfor %}</p>
+  {% if document %}
+    <h2 class="mb-2">Active settings (version {{ policy.active_version.number }})</h2>
+    <div class="card mb-6 overflow-x-auto">
+      <table class="table">
+        <thead><tr><th scope="col">Detector</th><th scope="col">State</th><th scope="col">Action</th><th scope="col" class="text-right">Acts from</th><th scope="col" class="text-right">Flags from</th></tr></thead>
+        <tbody>{% for name, detector in document.effective_detectors.items %}<tr><td class="font-medium">{{ name }}</td><td>{% if detector.enabled %}<span class="badge badge-ok">On</span>{% else %}<span class="badge badge-warn">Off</span>{% endif %}{% if detector.mandatory %} <span class="badge badge-neutral">Mandatory</span>{% endif %}</td><td>{{ detector.action.value }}</td><td class="text-right tabular-nums">{{ detector.threshold }}</td><td class="text-right tabular-nums">{{ detector.flag_threshold }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <dl class="grid grid-cols-2 gap-3 border-t border-line px-3 py-3 lg:grid-cols-4">
+        <div><dt class="text-muted">Mode</dt><dd>{{ document.mode.value|capfirst }}</dd></div>
+        <div><dt class="text-muted">Risk: block / flag from</dt><dd>{{ document.risk.block_threshold }} / {{ document.risk.review_threshold }}</dd></div>
+        <div><dt class="text-muted">Restricted terms</dt><dd>{{ document.restricted_keywords|length }}</dd></div>
+        <div><dt class="text-muted">Records kept</dt><dd>{{ document.logging.retention_days }} days</dd></div>
+        <div><dt class="text-muted">Incidents</dt><dd>{% if document.incidents.enabled %}From risk score {{ document.incidents.min_risk_score }}{% else %}Off{% endif %}</dd></div>
+        <div><dt class="text-muted">Unlisted tools</dt><dd>{{ document.tools.unknown_tools.value }}</dd></div>
+      </dl>
+    </div>
+    {% if document.tools.tools %}
+      <h2 class="mb-2">Tools of AI agents</h2>
+      <div class="card mb-6 overflow-x-auto">
+        <table class="table">
+          <thead><tr><th scope="col">Tool</th><th scope="col">Operation</th><th scope="col">Decision</th><th scope="col">Arguments checked</th><th scope="col">Hosts</th><th scope="col">Required permissions</th><th scope="col" class="text-right">Calls per session</th></tr></thead>
+          <tbody>{% for name, tool in document.tools.tools.items %}<tr><td class="font-medium">{{ name }}</td><td>{{ tool.operation.value }}</td><td>{% include "components/decision.html" with value=tool.effective_decision.value %}</td><td>{% if tool.arguments is None %}No{% else %}Yes{% endif %}</td><td>{% if tool.allowed_hosts is None %}Any public{% else %}{{ tool.allowed_hosts|join:", "|default:"None" }}{% endif %}</td><td>{{ tool.required_scopes|join:", " }}</td><td class="text-right">{{ tool.max_calls|default_if_none:"" }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% endif %}
+  <h2 class="mb-2">Versions</h2>
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <thead><tr><th scope="col">Version</th><th scope="col">Note</th><th scope="col">By</th><th scope="col">Created (UTC)</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        {% for version in versions %}
+          <tr>
+            <td class="whitespace-nowrap">{{ version.number }}{% if version.pk == policy.active_version_id %} <span class="badge badge-ok">Active</span>{% endif %}</td>
+            <td>{{ version.note }}</td>
+            <td>{% if version.created_by %}{{ version.created_by.email }}{% else %}API key{% endif %}</td>
+            <td class="whitespace-nowrap">{{ version.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="space-x-3 text-right whitespace-nowrap">
+              {% if can.playground_use %}<a href="{% url 'playground' organization.slug %}?policy={{ version.pk }}">Try</a>{% endif %}
+              <a href="{% url 'policies:export' organization.slug policy.name version.number %}" download>Export</a>
+              {% if can.policy_manage and version.pk != policy.active_version_id %}{% url 'policies:activate' organization.slug policy.name version.number as url %}{% include "components/modal_link.html" with label="Activate" hint=version.number class="" icon="" %}{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

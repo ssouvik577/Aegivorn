@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load tabs %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+  <div class="mb-5">{% tab_intro "audit" %}</div>
+  {% include "components/filters.html" %}
+  {% include list_template %}
+{% endblock %}

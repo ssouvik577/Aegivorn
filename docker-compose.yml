@@ -1,0 +1,183 @@
+name: aegivorn
+
+x-app: &app
+  image: aegivorn-app:local
+  # Built once, by the migrate service, which the others wait for.
+  pull_policy: never
+  env_file: .env
+  environment: &app-environment
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    AEGIVORN_DOCUMENTS_DIR: /quarantine
+  volumes: [quarantine:/quarantine]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aegivorn}
+      POSTGRES_USER: ${POSTGRES_USER:-aegivorn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    # noeviction: evicting keys would silently reset rate limits and lose tasks.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes: [redis_data:/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    build:
+      context: .
+      target: app
+    pull_policy: build
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+
+  web:
+    <<: *app
+    # Lets the gateway reach a model server on this computer, also on Linux.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      <<: *app-environment
+      # Safe because this service publishes no port: only nginx can reach it.
+      FORWARDED_ALLOW_IPS: "*"
+    networks: [data, web]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "docker/healthcheck.py"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    stop_grace_period: 35s
+
+  worker:
+    <<: *app
+    # For webhooks to a system on this computer, if the operator permits that.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      <<: *app-environment
+      DB_POOL_ENABLED: "false"
+    command: ["celery", "-A", "config", "worker", "--queues", "celery", "--loglevel", "info", "--concurrency", "2"]
+    networks: [data, web]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 95s
+
+  # Opens uploaded files, so it gets no way out: the data network is internal.
+  # Each file is read in a further process with its own limits.
+  document-worker:
+    <<: *app
+    environment:
+      <<: *app-environment
+      DB_POOL_ENABLED: "false"
+    command: ["celery", "-A", "config", "worker", "--queues", "documents", "--hostname", "documents@%h", "--loglevel", "info", "--concurrency", "2"]
+    networks: [data]
+    mem_limit: 2g
+    pids_limit: 128
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d documents@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 300s
+
+  # Optional. Set COMPOSE_PROFILES=clamav and AEGIVORN_CLAMAV_HOST=clamav in .env.
+  # Needs about 1.5 GB of memory, and downloads its signatures on the first start.
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: [clamav]
+    volumes: [clamav_signatures:/var/lib/clamav]
+    networks: [data, web]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 300s
+    restart: unless-stopped
+
+  # Exactly one instance: a second one would run every scheduled task twice.
+  beat:
+    <<: *app
+    environment:
+      <<: *app-environment
+      DB_POOL_ENABLED: "false"
+    command: ["celery", "-A", "config", "beat", "--loglevel", "info", "--schedule", "/tmp/celerybeat-schedule", "--pidfile="]
+    networks: [data]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  nginx:
+    build:
+      context: .
+      target: nginx
+    image: aegivorn-nginx:local
+    environment:
+      # The scheme users connect with. Set to https when TLS is terminated here
+      # or at a load balancer in front.
+      PUBLIC_SCHEME: ${PUBLIC_SCHEME:-http}
+    ports: ["${AEGIVORN_BIND:-127.0.0.1:8000}:8080"]
+    networks: [web]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/static/css/app.css"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  data:
+    internal: true
+  web:
+
+volumes:
+  quarantine:
+  clamav_signatures:
+  postgres_data:
+  redis_data:

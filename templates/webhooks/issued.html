@@ -1,0 +1,8 @@
+<div class="alert alert-warning">This is the only time the secret is shown. The receiver needs it to check that messages come from Aegivorn.</div>
+<div class="field">
+  <label for="issued-secret">Signing secret</label>
+  <div class="flex gap-2">
+    <input id="issued-secret" class="font-mono" type="text" readonly value="{{ secret }}" autocomplete="off">
+    <button type="button" class="btn" data-copy="issued-secret">Copy</button>
+  </div>
+</div>

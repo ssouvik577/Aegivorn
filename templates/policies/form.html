@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if policy %}Edit {{ policy.name }}{% else %}New policy{% endif %}{% endblock %}
+{% block content %}
+  <h1 class="mb-1">{% if policy %}Edit {{ policy.name }}{% else %}New policy{% endif %}</h1>
+  <p class="mb-4 text-muted">{% if policy %}Saving creates a new version. Earlier versions stay available.{% else %}Based on a built-in policy. Settings not shown here can be changed through import.{% endif %}</p>
+  <form method="post" class="max-w-3xl space-y-4" novalidate>
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endfor %}
+    <div class="card overflow-x-auto">
+      <table class="table">
+        <thead><tr><th scope="col">Detector</th><th scope="col">Action</th><th scope="col">Acts from confidence</th></tr></thead>
+        <tbody>
+          {% for row in form.detector_rows %}
+            <tr>
+              <td><div class="field"><div class="choice">{{ row.enabled }}<label for="{{ row.enabled.id_for_label }}">{{ row.label }}</label></div></div></td>
+              <td><div class="field"><label class="sr-only" for="{{ row.action.id_for_label }}">{{ row.action.label }}</label>{{ row.action }}{% if row.action.errors %}<p class="field-error">{{ row.action.errors.0 }}</p>{% endif %}</div></td>
+              <td><div class="field"><label class="sr-only" for="{{ row.threshold.id_for_label }}">{{ row.threshold.label }}</label>{{ row.threshold }}{% if row.threshold.errors %}<p class="field-error">{{ row.threshold.errors.0 }}</p>{% endif %}</div></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card grid gap-4 p-4 sm:grid-cols-2">{% for field in form.general_fields %}{% include "components/field.html" %}{% endfor %}</div>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary">{% if policy %}Save as new version{% else %}Create policy{% endif %}</button>
+      <a class="btn" href="{% if policy %}{{ policy.get_absolute_url }}{% else %}{% url 'policies:list' organization.slug %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

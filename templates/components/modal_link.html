@@ -1,0 +1,2 @@
+{% comment %}A link that opens a form in the dialog, or on its own page without JavaScript.{% endcomment %}
+<a href="{{ url }}" hx-get="{{ url }}" hx-target="#modal-content" class="{{ class }}"{% if hint %} aria-label="{{ label }} {{ hint }}"{% endif %}>{% if icon %}{% include "components/icon.html" with name=icon %}{% endif %}{{ label }}</a>

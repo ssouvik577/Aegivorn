@@ -1,0 +1,69 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.uv/
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+*.whl
+!static/sdk/*.whl
+
+# Testing, type-checking, linting & coverage
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.hypothesis/
+.tox/
+.nox/
+
+# Django, Celery & local runtime
+/staticfiles/
+/quarantine/
+*.sqlite3
+*.db
+*.log
+celerybeat-schedule*
+celerybeat.pid
+
+# Project downloads, tooling & backups
+/.tools/
+/models/
+/benchmarks/external/
+/backup/
+
+# OS & editors
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

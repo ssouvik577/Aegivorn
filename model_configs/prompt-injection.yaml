@@ -1,0 +1,31 @@
+# Optional classifier for prompt injection. Reviewed and measured on 2026-12-15; see
+# docs/model-evaluation.md for what it adds and what it costs.
+#
+# From its model card: Apache-2.0, English only, does not detect jailbreaks, not meant
+# for system prompts. Its project is archived, so no fixes are to be expected.
+#
+#   python scripts/fetch_model.py --revision 90c9989b1a342275dd0d1a95aad283c04e075671
+source:
+  repository: protectai/deberta-v3-base-prompt-injection-v2
+  expected_license: Apache-2.0
+  # Files in the repository, and the names they are stored under.
+  files:
+    model.onnx: onnx/model.onnx
+    tokenizer.json: onnx/tokenizer.json
+
+classifier:
+  name: deberta-v3-base-prompt-injection-v2
+  labels: [SAFE, INJECTION]
+  attack_label: INJECTION
+  max_tokens: 512
+  overlap: 64
+  max_windows: 64
+  batch_size: 8
+  start_token: 1
+  end_token: 2
+  padding_token: 0
+
+# Chosen by benchmarks/calibrate.py: the most attacks found with at most 5% of
+# ordinary texts reported by the model alone.
+hybrid:
+  model_threshold: 0.99

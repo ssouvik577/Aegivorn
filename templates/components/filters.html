@@ -1,0 +1,8 @@
+{% comment %}Filter bar for a list. Works as an ordinary form without JavaScript.{% endcomment %}
+<form method="get" class="card mb-3 flex flex-wrap items-end gap-3 p-3"
+      hx-get="{{ request.path }}" hx-target="#{{ list_id }}" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="submit, change, input changed delay:400ms from:find input[type=text]">
+  {% for field in filters %}<div class="field w-36"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+  <noscript><button class="btn">Apply</button></noscript>
+  <a class="btn" href="{{ request.path }}">Clear</a>
+</form>

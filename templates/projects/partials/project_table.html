@@ -1,0 +1,21 @@
+<div id="{{ list_id }}" class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Slug</th><th scope="col">Status</th><th scope="col" class="text-right">Usable keys</th><th scope="col">Created</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for project in projects %}
+        <tr>
+          <td><a class="font-medium" href="{{ project.get_absolute_url }}">{{ project.name }}</a></td>
+          <td class="whitespace-nowrap"><code>{{ project.pk }}</code> <button type="button" class="icon-btn" data-copy-text="{{ project.pk }}" title="Copy ID" aria-label="Copy ID of {{ project.name }}">{% include "components/icon.html" with name="copy" %}</button></td>
+          <td><code>{{ project.slug }}</code></td>
+          <td>{% if project.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+          <td class="text-right tabular-nums">{% if project.is_active %}{{ project.active_key_count }}{% else %}0{% endif %}</td>
+          <td class="whitespace-nowrap">{{ project.created_at|date:"Y-m-d" }}</td>
+          <td class="text-right whitespace-nowrap"><a class="icon-btn" href="{{ project.get_absolute_url }}" title="Open" aria-label="Open {{ project.name }}">{% include "components/icon.html" with name="external-link" %}</a>{% if can.project_delete %}{% url 'projects:delete' organization.slug project.slug as url %} <a class="icon-btn icon-btn-danger" href="{{ url }}" hx-get="{{ url }}" hx-target="#modal-content" title="Delete" aria-label="Delete {{ project.name }}">{% include "components/icon.html" with name="trash-2" %}</a>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-muted">{% if request.GET.q or request.GET.status %}No project matches these filters.{% else %}No projects yet.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "components/pagination.html" %}
+</div>

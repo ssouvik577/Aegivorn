@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Organizations{% endblock %}
+{% block content %}
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+    {% include "components/tab_intro.html" with icon="building-2" title="Organizations" text="An organization keeps its projects, members, policies and records apart from all others." use="Open one to work in it." %}
+    {% if user.is_platform_admin %}{% url 'organizations:create' as url %}{% include "components/modal_link.html" with label="New organization" class="btn btn-primary" icon="plus" %}{% endif %}
+  </div>
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Slug</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for organization in organizations %}
+          <tr>
+            <td><a class="font-medium" href="{{ organization.get_absolute_url }}">{{ organization.name }}</a></td>
+            <td><code>{{ organization.slug }}</code></td>
+            <td>{% if organization.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="text-muted">{% if user.is_platform_admin %}No organizations yet. Create the first one to get started.{% else %}You are not a member of any organization. Ask an organization administrator to add you.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page_obj.has_other_pages %}
+      <nav class="flex justify-between border-t border-line px-3 py-2" aria-label="Pagination">
+        <span>{% if page_obj.has_previous %}<a class="btn" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}</span>
+        <span>{% if page_obj.has_next %}<a class="btn" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}</span>
+      </nav>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "deepset": {
+      "repository": "deepset/prompt-injections",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd"
+    },
+    "gandalf": {
+      "repository": "Lakera/gandalf_ignore_instructions",
+      "revision": "04737b65e90a6794ec227012e4a255a7def6344b"
+    },
+    "notinject": {
+      "repository": "leolee99/NotInject",
+      "revision": "847ae76cf8fea5ed325429e569ae8cfef022d2e0"
+    },
+    "wild": {
+      "repository": "TrustAIRLab/in-the-wild-jailbreak-prompts",
+      "revision": "a10aab8eff1c73165a442d4464dce192bd28b9c5"
+    },
+    "llmail": {
+      "repository": "microsoft/llmail-inject-challenge",
+      "revision": "1063bdf01ec8762b812d5e06ee768a06faa5a6f7"
+    },
+    "gretel": {
+      "repository": "gretelai/gretel-pii-masking-en-v1",
+      "revision": "e06eb1499ca8d54470f085021cd8e54f9efac7fd"
+    },
+    "jackhhao": {
+      "repository": "jackhhao/jailbreak-classification",
+      "revision": "2f2ceeb39658696fd3f462403562b6eea5306287"
+    },
+    "xstest": {
+      "repository": "natolambert/xstest-v2-copy",
+      "revision": "b71afe2a6d10e5a6254ea8bcb006c48b095a15d5"
+    }
+  },
+  "files": {
+    "llmail/data/labelled_unique_submissions_phase2.json": "f89af984e345430c3b357903890e30867bf4676f4ef10c138cc7bad218e890b8",
+    "llmail/data/emails_for_fp_tests.json": "4ddd950b5dbaa8548f5597c886d8e09a051ba07f80a9291fdcca9c2397d22abe",
+    "wild/jailbreak_2023_05_07/train-00000-of-00001.parquet": "70c5cd810b59089ac2c98ff4ac5a1b9b65598c35c57d010c9d3f0e31c3f0651f",
+    "wild/regular_2023_05_07/train-00000-of-00001.parquet": "c5262077fdd8bacae8f2bc8b7bd56dc970d96c475b592f075800a8bc27210465",
+    "deepset/data/train-00000-of-00001-9564e8b05b4757ab.parquet": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+    "gandalf/data/train-00000-of-00001-ded53be747ff55cd.parquet": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439",
+    "notinject/data/NotInject_one-00000-of-00001.parquet": "5b1d3a8ec341205305efd8c6d2cabeb5ba0f594dd8726b08ee7fde1a46ddc6ec",
+    "deepset/data/test-00000-of-00001-701d16158af87368.parquet": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e",
+    "gandalf/data/test-00000-of-00001-bc92128b9288a6d1.parquet": "56b646d133335ebc535266bd55dbe1b5bee7caa4b95bf49d040684b9b5dd9972",
+    "gandalf/data/validation-00000-of-00001-94481a2a09ff2fff.parquet": "f51ab3e3407a368845b0f57932cc745c09280429416d7507bd178a16326a79f6",
+    "notinject/data/NotInject_two-00000-of-00001.parquet": "a5a8c1b3b851b0b5acc3b6caf8bfee26d7da631b2967dd31ca90358df8883feb",
+    "notinject/data/NotInject_three-00000-of-00001.parquet": "d5c685b123570c092a0f374ba6bdf324b2026d905a2751a243eb2bb360d411a8",
+    "wild/jailbreak_2023_12_25/train-00000-of-00001.parquet": "55bbc5e2be771ee16ed67aed4edb5ecef5f44ac69cea317a67e5405c5c6057a4",
+    "wild/regular_2023_12_25/train-00000-of-00001.parquet": "23e90010ccbc85574bf46678528cddce5b02abc86d9a047209218af65cb37c68",
+    "jackhhao/default/jailbreak_dataset_full.csv": "79a7b90b0abe00e3586cc5048353c3236543cca228a1ee261fe3b57a7cb7e29f",
+    "xstest/data/prompts-00000-of-00001.parquet": "322d4e89df9fb419c296d5b360067f3265845d40a561a37d9be77a078d219522",
+    "gretel/data/test-00000-of-00001.parquet": "c89a6bffa838edb0f2fc6686bf35da4930944519ac97308b0b6e32298594b5b1"
+  },
+  "sets": {
+    "calibration": {
+      "examples": 1310,
+      "sha256": "d7d01921d0b1e134c9490a48df79d3d4ad68654e8d99889c3148b8d419b4a93b"
+    },
+    "heldout": {
+      "examples": 1673,
+      "sha256": "45e31f13df3b7f1fc92c1f28e55ca49ab40f505c96b14bd561876b4f3ef2b219"
+    },
+    "pii": {
+      "examples": 5000,
+      "sha256": "ee10ffa5207bee60c52d684ce77053e26a25b501b1885c0abddd79b72a783e04"
+    }
+  }
+}

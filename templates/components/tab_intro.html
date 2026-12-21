@@ -1,0 +1,9 @@
+{% comment %}Top of every page in the sidebar: what it is for, and what to do there.{% endcomment %}
+<div class="tab-intro">
+  <span class="tab-intro-icon">{% include "components/icon.html" with name=icon %}</span>
+  <div class="min-w-0">
+    <h1>{{ title }}</h1>
+    <p class="text-muted">{{ text }}</p>
+    {% if use %}<p class="mt-1">{{ use }}</p>{% endif %}
+  </div>
+</div>

@@ -1,0 +1,16 @@
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="flex items-center justify-between border-t border-line px-3 py-2" aria-label="Pagination"
+       hx-target="#{{ list_id }}" hx-swap="outerHTML" hx-push-url="true">
+    <span class="text-muted">{{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</span>
+    <span class="flex gap-2">
+      {% if page_obj.has_previous %}
+        {% querystring page=page_obj.previous_page_number as previous %}
+        <a class="btn" href="{{ request.path }}{{ previous }}" hx-get="{{ request.path }}{{ previous }}">{% include "components/icon.html" with name="chevron-left" %}Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+        {% querystring page=page_obj.next_page_number as next %}
+        <a class="btn" href="{{ request.path }}{{ next }}" hx-get="{{ request.path }}{{ next }}">Next{% include "components/icon.html" with name="chevron-right" %}</a>
+      {% endif %}
+    </span>
+  </nav>
+{% endif %}

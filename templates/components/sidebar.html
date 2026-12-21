@@ -1,0 +1,27 @@
+{% with view=request.resolver_match.view_name app=request.resolver_match.app_name %}
+<nav class="space-y-0.5" aria-label="Main">
+  {% if organization %}
+    <a class="mb-3 flex items-center gap-2 rounded border border-line px-2.5 py-1.5 text-ink hover:bg-slate-50" href="{% url 'dashboard:home' %}">
+      {% include "components/icon.html" with name="building-2" %}<span class="truncate font-medium">{{ organization.name }}</span>
+    </a>
+    <a class="nav-link" href="{% url 'dashboard:overview' organization.slug %}"{% if view == "dashboard:overview" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="layout-dashboard" %}Overview</a>
+    {% if can.project_view %}<a class="nav-link" href="{% url 'projects:list' organization.slug %}"{% if app == "projects" or app == "api_keys" or app == "providers" or app == "webhooks" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="folder" %}Projects</a>{% endif %}
+    {% if can.document_view %}<a class="nav-link" href="{% url 'documents:list' organization.slug %}"{% if app == "documents" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="file-text" %}Documents</a>{% endif %}
+    {% if can.event_view %}<a class="nav-link" href="{% url 'audit:events' organization.slug %}"{% if view == "audit:events" or view == "audit:event" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="triangle-alert" %}Security events</a>{% endif %}
+    {% if can.event_view %}<a class="nav-link" href="{% url 'incidents:list' organization.slug %}"{% if app == "incidents" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="siren" %}Incidents</a>{% endif %}
+    {% if can.event_view %}<a class="nav-link" href="{% url 'analytics' organization.slug %}"{% if view == "analytics" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="chart-column" %}Analytics</a>{% endif %}
+    {% if can.policy_view %}<a class="nav-link" href="{% url 'policies:list' organization.slug %}"{% if app == "policies" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="shield-check" %}Policies</a>{% endif %}
+    {% if can.policy_view %}<a class="nav-link" href="{% url 'rules:list' organization.slug %}"{% if app == "rules" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="list-checks" %}Detection rules</a>{% endif %}
+    {% if can.playground_use %}<a class="nav-link" href="{% url 'playground' organization.slug %}"{% if view == "playground" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="search" %}Playground</a>{% endif %}
+    <a class="nav-link" href="{% url 'developers:start' organization.slug %}"{% if app == "developers" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="code-xml" %}Developers</a>
+    {% if can.member_view %}<a class="nav-link" href="{% url 'organizations:members' organization.slug %}"{% if app == "organizations" and view != "organizations:settings" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="users" %}Members</a>{% endif %}
+    {% if can.audit_view %}<a class="nav-link" href="{% url 'audit:log' organization.slug %}"{% if view == "audit:log" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="book-open" %}Audit log</a>{% endif %}
+    {% if can.organization_manage %}<a class="nav-link" href="{% url 'organizations:settings' organization.slug %}"{% if view == "organizations:settings" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="settings" %}Settings</a>{% endif %}
+  {% else %}
+    <a class="nav-link" href="{% url 'dashboard:home' %}"{% if view == "dashboard:home" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="building-2" %}Organizations</a>
+  {% endif %}
+  {% if user.is_staff %}<a class="nav-link" href="{% url 'admin:index' %}">{% include "components/icon.html" with name="shield-check" %}Administration</a>{% endif %}
+  {% if organization %}<div class="mt-3 space-y-0.5 border-t border-line pt-3"><a class="nav-link" href="{% url 'about' organization.slug %}"{% if view == "about" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="lightbulb" %}How and why</a>
+    <a class="nav-link" href="{% url 'owner' organization.slug %}"{% if view == "owner" %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="user" %}Owner</a></div>{% endif %}
+</nav>
+{% endwith %}

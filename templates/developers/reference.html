@@ -1,0 +1,24 @@
+{% extends "developers/base.html" %}
+{% block title %}API reference{% endblock %}
+{% block page %}
+  <div class="card mb-5 grid gap-4 p-4 lg:grid-cols-2">
+    <div class="field">
+      <label for="try-key">Your API key, to try things out</label>
+      <input id="try-key" type="password" autocomplete="off" spellcheck="false" placeholder="aeg_live_…" data-key>
+      <p class="field-help">Stays in this page and is forgotten when you leave it. Requests from here are real: they are recorded and count towards limits.</p>
+    </div>
+    <div class="field">
+      <label for="reference-filter">Search</label>
+      <input id="reference-filter" type="search" placeholder="For example documents or incident" data-reference-filter>
+      <p class="field-help">Every request needs the header <code>Authorization: Bearer YOUR_API_KEY</code>. For tools of your own: <a href="{% url 'api_schema' %}" download="aegivorn-openapi.yaml">OpenAPI file</a>.</p>
+    </div>
+  </div>
+  <p class="mb-4 text-muted" data-reference-empty hidden>Nothing matches.</p>
+  {% for group in groups %}
+    <section class="mb-6" id="{{ group.key }}" data-group>
+      <h2 class="text-base">{{ group.title }}</h2>
+      <p class="mb-2 text-muted">{{ group.text }}</p>
+      <div class="space-y-2">{% for endpoint in group.endpoints %}{% include "developers/endpoint.html" %}{% endfor %}</div>
+    </section>
+  {% endfor %}
+{% endblock %}

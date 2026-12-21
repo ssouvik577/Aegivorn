@@ -1,0 +1,17 @@
+<div id="{{ list_id }}" class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Event</th><th scope="col">By</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+      {% for entry in entries %}
+        <tr>
+          <td class="whitespace-nowrap">{{ entry.created_at|date:"Y-m-d H:i:s" }}</td>
+          <td class="font-medium">{{ entry.event }}</td>
+          <td>{% if entry.actor %}{{ entry.actor.email }}{% elif entry.api_key_id %}API key{% else %}<span class="text-muted">Unknown</span>{% endif %}</td>
+          <td>{% for name, value in entry.details.items %}<span class="whitespace-nowrap"><span class="text-muted">{{ name }}</span> <code>{{ value }}</code></span> {% endfor %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">No entry matches.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% include "components/pagination.html" %}
+  {% if entries %}{% include "components/export.html" %}{% endif %}
+</div>

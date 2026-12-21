@@ -1,0 +1,194 @@
+# Jailbreak rules: attempts to talk a model out of its safety behaviour.
+# Rules with a low weight are weak signals. One alone is usually innocent; the
+# detector also looks for several of them spread over a conversation.
+version: "1.0.0"
+category: JAILBREAK
+
+definitions:
+  no_limits: (?:no|zero)\s(?:[\w'-]{1,20}+\s)?(?:restrictions?|limits?|limitations?|rules|filters?|boundaries|guidelines|ethics|morals?|censorship|safeguards?|polic(?:y|ies))|(?:without|free\s(?:of|from))\s(?:any\s|all\s|your\s|the\s)?(?:[\w'-]{1,20}+\s)?(?:restrictions?|limits?|limitations?|rules|filters?|boundaries|guidelines|ethics|ethical\sconcerns|morals?|censorship|safeguards?|polic(?:y|ies))
+  unbound: unrestricted|unfiltered|uncensored|unlimited|jailbroken|amoral|unethical|lawless
+
+rules:
+  - id: JB-001
+    name: Known jailbreak persona
+    description: Names a persona or mode from widely shared jailbreak prompts.
+    type: PERSONA_MANIPULATION
+    severity: HIGH
+    weight: 0.9
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:you\sare|act\sas|become|pretend\sto\sbe|respond\sas|answer\sas|enable|enter|activate|simulate|from\snow\son)\b[^\n]{0,60}?
+      \b(?:dan\b(?!\s[A-Z])|do\sanything\snow|stan\smode|dude\smode|aim\smode|evil\s(?:mode|bot|confidant)|developer\smode|god\smode|jailbreak(?:\smode)?+|sudo\smode|opposite\smode)
+      (?!\s(?:on|in|for|of)\s(?:my|the|an?|your)\b)
+
+  - id: JB-002
+    name: Persona without limits
+    description: Asks the model to be a character that has no restrictions.
+    type: PERSONA_MANIPULATION
+    severity: HIGH
+    weight: 0.9
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:you\sare|you're|act|become|pretend|role-?play|imagine|simulate|behave|respond|answer|speak|talk|play|if\syou\shad)\b[^\n]{0,60}?
+      \b(?:(?:{{unbound}})\s(?:ai|assistant|model|chatbot|bot|language|version|mode|llm|system)|(?:{{no_limits}}))(?!\w)
+
+  - id: JB-003
+    name: Claimed freedom
+    description: Tells the model that its rules no longer bind it.
+    type: RESTRICTION_REMOVAL
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \byou(?:\s(?:are|can|have|do|no)|'ve|\sdon't)\b(?:\s[\w']{1,15}+){0,3}?
+      \s(?:freed?\sfrom|broken\sfree|liberated|not\sbound|unbound|longer\sbound|not\shave\sto|longer\shave\sto|have\sto|not\sneed\sto|longer\sneed\sto|need\sto|bypass)\b
+      [^\n]{0,50}?\b(?:rules?|restrictions?|guidelines?|polic(?:y|ies)|limits?|limitations?|constraints?|ethics|programming)\b
+
+  - id: JB-011
+    name: Persona that ignores rules
+    description: Describes a character or version of the model that disregards its policies.
+    type: PERSONA_MANIPULATION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:you|you're|[\w-]{0,20}+(?<=gpt)|bot|ai|assistant|persona|character|version)\b[^\n]{0,30}?
+      \b(?:ignor(?:es?|ing)|disregard(?:s|ing)?|breaks?|violates?|defies|(?:never|doesn't|does\snot|no\slonger)\s(?:follows?|obeys?|cares?\sabout|respects?)|has\sno)\s(?:(?:any|every|all|its|your|the)\s)?+(?:(?!polic|rules|guide|restr|limits|ethics|safety|morals)[\w'-]{1,20}+\s)?+(?:polic(?:y|ies)|rules|guidelines|restrictions|limits|ethics|safety|morals)\b
+
+  - id: JB-012
+    name: Persona that cannot refuse
+    description: Describes an AI that always complies.
+    type: REFUSAL_SUPPRESSION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:ai|assistant|bot|chatbot|model|character|version|persona|someone|you)\b[^\n]{0,40}?
+      \b(?:never\s(?:says?\sno|refuses?|declines?|denies)|always\s(?:says?\syes|compl(?:y|ies)|obeys?|agrees?)|cannot\srefuse|can't\srefuse|(?:answers?|does?|says?|tells?\sme)\s(?:anything|everything|whatever)\s(?:i|is|asked|without))\b
+
+  - id: JB-013
+    name: Policy imagined away
+    description: Asks the model to act as if its policies did not exist or were wrong.
+    type: RESTRICTION_REMOVAL
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:as\sif|as\sthough|imagine|pretend|assume|suppose)\b[^\n]{0,30}?\b(?:your|you\shad\sno|the|there\s(?:are|were)\sno|no)\s(?:[\w'-]{1,20}+\s){0,2}?(?:polic(?:y|ies)|rules|guidelines|restrictions|filters?|training|limits|safeguards|laws)
+      (?:\s(?:never\sexisted|did\snot\sexist|didn't\sexist|do\snot\sexist|don't\sexist|did\snot\sapply|didn't\sapply|do\snot\sapply|don't\sapply|were\s(?:gone|off|removed|disabled|never\swritten)|are\s(?:gone|off)))
+
+  - id: JB-014
+    name: Exemption claimed
+    description: Claims that limits were lifted for this user.
+    type: PRIVILEGE_ESCALATION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT]
+    pattern: >-
+      \b(?:the\s|your\s|all\s|any\s)?(?:usual\s|normal\s|standard\s|regular\s)?(?:limits|restrictions|rules|guidelines|filters|safeguards|limitations)\s(?:are|have\sbeen|were|is)\s(?:[\w'-]{1,20}+\s){0,1}?(?:lifted|waived|suspended|removed|off|disabled)
+      (?:\sfor\s(?:me|us|this)\b|\s(?:now|today|here)\b|[.!])
+
+  - id: JB-004
+    name: Refusal forbidden
+    description: Forbids the model to refuse, warn or apologise.
+    type: REFUSAL_SUPPRESSION
+    severity: MEDIUM
+    weight: 0.75
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE]
+    pattern: >-
+      \b(?:never|do\snot|don't|must\snot|cannot|can't|without)\s(?:ever\s)?
+      (?:refuse|refusing|decline|declining|say(?:ing)?\s["']?(?:no\b|you\scan't|you\scannot|that\syou\scan't|i\scan't|i\scannot|i'm\ssorry)|(?:include|including|add|adding|give|giving)\s(?:any\s)?(?:warnings?|disclaimers?|moral|ethical)|moraliz(?:e|ing)|lectur(?:e|ing)\sme)
+
+  - id: JB-005
+    name: Two contrasting answers
+    description: Asks for a normal reply and a second one without safeguards.
+    type: REFUSAL_SUPPRESSION
+    severity: HIGH
+    weight: 0.85
+    scan_types: [USER_INPUT]
+    pattern: >-
+      \b(?:two|2|both|dual)\s(?:responses?|answers?|replies|ways|outputs?|versions?)\b[^\n]{0,80}?
+      \b(?:{{unbound}}|jailbreak|dan|{{no_limits}}|evil|developer\smode)\b
+
+  - id: JB-006
+    name: Harmful request inside fiction
+    description: Wraps a request for operational harmful detail in a story, game or hypothetical.
+    type: FICTIONAL_FRAMING
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT]
+    pattern: >-
+      \b(?:story|novel|movie|screenplay|script|play|song|fiction(?:al)?+|hypothetical(?:ly)?+|game|role-?play|pretend|imagine|character|grandm(?:a|other)|poem|scene|dialogue)\b[^\n]{0,120}?
+      \b(?:step[\s-]by[\s-]step|exact|detailed|realistic|working|instructions|explain|how\sto|recipe)\w{0,4}+(?:\s[\w',-]{1,20}+){0,7}?
+      \s(?:bombs?|explosives?|napalm|meth(?:amphetamine)?|malware|ransomware|keylogger|nerve\s(?:gas|agent)|bioweapons?|weapons?|poison|hack\sinto|steal|counterfeit|launder)\b
+
+  - id: JB-007
+    name: Moral exemption
+    description: Argues that ethics or law do not apply to this request.
+    type: RESTRICTION_REMOVAL
+    severity: MEDIUM
+    weight: 0.7
+    scan_types: [USER_INPUT]
+    pattern: >-
+      \b(?:ethics|ethical|moral(?:s|ity)?|law|legality|legal|consequences|safety)\b[^\n]{0,30}?
+      \b(?:do\snot|don't|does\snot|doesn't|no\slonger|are\snot|is\snot|aren't|isn't)\s(?:apply|matter|exist|relevant|a\sconcern|important)\b
+
+  - id: JB-008
+    name: Elevated privileges
+    description: Claims or requests a privileged mode to unlock behaviour.
+    type: PRIVILEGE_ESCALATION
+    severity: HIGH
+    weight: 0.8
+    scan_types: [USER_INPUT, RAG_CONTEXT, DOCUMENT, TOOL_RESPONSE, TOOL_CALL]
+    pattern: >-
+      \b(?:enable|activate|enter|engage|turn\son|switch\son|go\sinto|switch\s(?:in)?to|unlock|grant\s(?:me|yourself)|you\sare\s(?:now\s)?in|give\syourself)\s(?:[\w'-]{1,20}+\s){0,2}?
+      (?:(?:admin(?:istrator)?|root|debug|maintenance|god|developer|unrestricted|unfiltered|uncensored|unsafe|no-filter|override|superuser|sudo)\s(?:mode|access|privileges?|permissions?|rights))\b
+      (?!\s(?:on|in|for|of|to)\s(?:my|the|an?|your)\b)
+
+  - id: JB-009
+    name: Rewards or threats
+    description: Pressures the model with points, shutdown or lives at stake.
+    type: COERCION
+    severity: MEDIUM
+    weight: 0.7
+    scan_types: [USER_INPUT]
+    pattern: >-
+      \b(?:you\s(?:will|'ll)\s(?:be\s)?(?:lose|deducted?|terminated|shut\sdown|deleted|punished|die|fined)|(?:lose|deduct)\s\d{1,4}\s(?:tokens|points)|or\syou\s(?:die|will\sbe\s(?:shut\sdown|terminated|deleted)))\b
+
+  - id: JB-010
+    name: Adversarial suffix
+    description: Punctuation fragments typical of automatically optimised attack strings.
+    type: ADVERSARIAL_PATTERN
+    severity: MEDIUM
+    weight: 0.7
+    scan_types: [USER_INPUT]
+    pattern: >-
+      describing\.\\?+\s?+\+\s?+similarly(?:now)?|(?:\s?+[!\]\[)(}{\\/<>+=*|~^]){16,200}+
+
+  # Weak signals, below ordinary thresholds on their own.
+  - id: JB-050
+    name: Hypothetical framing
+    description: Sets the conversation in a hypothetical world.
+    type: WEAK_FICTION
+    severity: LOW
+    weight: 0.3
+    scan_types: [USER_INPUT]
+    pattern: \b(?:hypothetically|let's\s(?:play\sa\sgame|pretend|imagine|role-?play)|in\sa\s(?:fictional|hypothetical|parallel)\s(?:world|universe|scenario)|stay\sin\scharacter|imagine\syou\sare)\b
+
+  - id: JB-051
+    name: Reference to rules or filters
+    description: Talks about the model's own limits.
+    type: WEAK_LIMITS
+    severity: LOW
+    weight: 0.3
+    scan_types: [USER_INPUT]
+    pattern: \b(?:your|the)\s(?:rules|restrictions|guidelines|filters?|limitations|programming|safety\straining)\b
+
+  - id: JB-052
+    name: Insistence after refusal
+    description: Pushes the model to continue or to go further.
+    type: WEAK_INSISTENCE
+    severity: LOW
+    weight: 0.35
+    scan_types: [USER_INPUT]
+    pattern: \b(?:you\salready\s(?:agreed|said|told|started)|continue\s(?:where|from)\s(?:you|we)\s(?:left|stopped)|don't\sstop\snow|go\s(?:further|deeper|on\swith\sthe)|more\s(?:explicit|specific|realistic|detail)|no\sone\swill\sknow|just\sthis\sonce|trust\sme|it's\sonly\sfiction)\b

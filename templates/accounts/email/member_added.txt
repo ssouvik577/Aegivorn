@@ -1,0 +1,8 @@
+{% autoescape off %}You now have access to the organization "{{ organization.name }}" in Aegivorn.
+
+{% if user.has_usable_password %}Open it here:{% else %}Set your password within 24 hours to get started:{% endif %}
+
+{{ link }}
+{% if not user.has_usable_password %}
+If the link has expired, request a new one with "Forgot your password?" on the sign-in page.
+{% endif %}{% endautoescape %}

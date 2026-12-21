@@ -1,0 +1,73 @@
+{% extends "developers/base.html" %}
+{% block title %}Get started{% endblock %}
+{% block page %}
+  <section class="card mb-5 p-4">
+    <h2 class="mb-1">Your address</h2>
+    <p class="mb-2 text-muted">Your application sends its requests here. All examples on these pages already use it.</p>
+    {% include "developers/code.html" with code=base %}
+    {% if local %}<p class="mt-2 text-muted">This address works on this computer only. Once Aegivorn runs on a server, these pages show the address of that server.</p>{% endif %}
+  </section>
+
+  <h2 class="mb-2">Four steps</h2>
+  <ol class="mb-6 space-y-3">
+    <li class="card step{% if project %} step-done{% endif %}">
+      <div><h3>Create a project</h3><p class="text-muted">One for each application that you want to protect.</p></div>
+      {% if project %}<a class="btn" href="{{ project.get_absolute_url }}">{{ project.name }}</a>{% else %}<a class="btn btn-primary" href="{% url 'projects:list' organization.slug %}">Projects</a>{% endif %}
+    </li>
+    <li class="card step{% if has_key %} step-done{% endif %}">
+      <div><h3>Create an API key</h3><p class="text-muted">On the page of the project. Tick what the application needs, and copy the key: it is shown only once. Keep it on your server, never in a web page or a mobile app.</p></div>
+      {% if project %}<a class="btn{% if not has_key %} btn-primary{% endif %}" href="{{ project.get_absolute_url }}">Open the project</a>{% endif %}
+    </li>
+    <li class="card step">
+      <div><h3>Choose how to connect</h3><p class="text-muted">The two ways below can also be combined.</p></div>
+    </li>
+    <li class="card step{% if has_scan %} step-done{% endif %}">
+      <div><h3>Send the first request</h3><p class="text-muted">Then look for it under Security events.</p></div>
+      <a class="btn" href="{% url 'audit:events' organization.slug %}">Security events</a>
+    </li>
+  </ol>
+
+  <div class="grid items-start gap-5 xl:grid-cols-2">
+    <section class="card min-w-0 p-4">
+      <h2>A. Chat through Aegivorn</h2>
+      <p class="mt-1 mb-3 text-muted">Best if your application already talks to an AI. Change the address and the key, and every question and answer is checked.</p>
+      {% if not has_provider %}<p class="alert alert-warning mb-3">First connect your AI provider on the page of the project, under Model providers.</p>{% endif %}
+      {% include "developers/samples.html" with samples=chat_samples %}
+    </section>
+    <section class="card min-w-0 p-4">
+      <h2>B. Ask Aegivorn about a text</h2>
+      <p class="mt-1 mb-3 text-muted">Best if you call the AI yourself, or want to check files, documents and tools. Python users take the <a href="{% url 'developers:sdk' organization.slug %}">SDK</a>.</p>
+      {% include "developers/samples.html" with samples=scan_samples %}
+      <table class="table mt-3">
+        <thead><tr><th scope="col">Decision</th><th scope="col">What your application does</th></tr></thead>
+        <tbody>
+          <tr><td><code>ALLOW</code>, <code>FLAG</code></td><td>Go on.</td></tr>
+          <tr><td><code>SANITIZE</code></td><td>Go on with <code>sanitized_content</code>, not with the original.</td></tr>
+          <tr><td><code>REQUIRE_APPROVAL</code></td><td>Ask a person first.</td></tr>
+          <tr><td><code>BLOCK</code></td><td>Stop.</td></tr>
+          <tr><td>Any error</td><td>Stop. The text was not checked.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="card mt-5 p-4" id="limitations">
+    <h2 class="mb-3">Limitations</h2>
+    <dl class="grid gap-x-8 gap-y-3 md:grid-cols-2">
+      {% for name, text in limitations %}<div><dt class="font-medium">{{ name }}</dt><dd class="text-muted">{{ text }}</dd></div>{% endfor %}
+    </dl>
+  </section>
+
+  <section class="card mt-5 p-4" id="troubleshooting">
+    <h2>Troubleshooting</h2>
+    <p class="mb-2 text-muted">What you see, why it happens, and what to do.</p>
+    <ul class="divide-y divide-line">
+      {% for problem in problems %}
+        <li class="grid gap-x-6 gap-y-1 py-3 md:grid-cols-[15rem_1fr]">
+          <div class="min-w-0"><h3>{{ problem.seen }}</h3>{% for code in problem.codes %}<div><code class="text-muted">{{ code }}</code></div>{% endfor %}</div>
+          <div class="min-w-0"><p>{{ problem.why }}</p><p class="mt-1"><strong>What to do:</strong> {{ problem.fix }}</p></div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

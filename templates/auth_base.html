@@ -1,0 +1,11 @@
+{% extends "document.html" %}
+{% comment %}Signed-out pages: one centred card.{% endcomment %}
+{% block document %}
+<body class="flex min-h-screen items-center justify-center p-4">
+  <div class="loader loader-page" aria-hidden="true"></div>
+  <main class="w-full max-w-sm">
+    <p class="mb-4 text-center">{% include "components/wordmark.html" %}</p>
+    <div class="card space-y-4 p-5">{% block content %}{% endblock %}</div>
+  </main>
+</body>
+{% endblock %}

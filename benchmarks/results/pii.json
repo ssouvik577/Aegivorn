@@ -1,0 +1,214 @@
+{
+  "kinds": {
+    "US social security number": {
+      "marked": 1014,
+      "found": 976
+    },
+    "account_number": {
+      "marked": 141,
+      "found": 0
+    },
+    "address": {
+      "marked": 562,
+      "found": 14
+    },
+    "api_key": {
+      "marked": 60,
+      "found": 26
+    },
+    "bank_routing_number": {
+      "marked": 256,
+      "found": 187
+    },
+    "biometric_identifier": {
+      "marked": 137,
+      "found": 0
+    },
+    "certificate_license_number": {
+      "marked": 124,
+      "found": 0
+    },
+    "city": {
+      "marked": 128,
+      "found": 1
+    },
+    "company_name": {
+      "marked": 185,
+      "found": 0
+    },
+    "coordinate": {
+      "marked": 85,
+      "found": 0
+    },
+    "country": {
+      "marked": 71,
+      "found": 1
+    },
+    "credit card, invalid check digit": {
+      "marked": 224,
+      "found": 1
+    },
+    "credit card, valid check digit": {
+      "marked": 437,
+      "found": 424
+    },
+    "customer_id": {
+      "marked": 1031,
+      "found": 0
+    },
+    "cvv": {
+      "marked": 3,
+      "found": 0
+    },
+    "date": {
+      "marked": 1157,
+      "found": 15
+    },
+    "date_of_birth": {
+      "marked": 2329,
+      "found": 1680
+    },
+    "date_time": {
+      "marked": 204,
+      "found": 0
+    },
+    "device_identifier": {
+      "marked": 247,
+      "found": 4
+    },
+    "email": {
+      "marked": 1048,
+      "found": 1048
+    },
+    "employee_id": {
+      "marked": 1005,
+      "found": 1
+    },
+    "first_name": {
+      "marked": 1171,
+      "found": 159
+    },
+    "health_plan_beneficiary_number": {
+      "marked": 41,
+      "found": 0
+    },
+    "ipv4": {
+      "marked": 890,
+      "found": 889
+    },
+    "ipv6": {
+      "marked": 66,
+      "found": 66
+    },
+    "last_name": {
+      "marked": 1056,
+      "found": 71
+    },
+    "license_plate": {
+      "marked": 579,
+      "found": 0
+    },
+    "medical_record_number": {
+      "marked": 2656,
+      "found": 2
+    },
+    "name": {
+      "marked": 974,
+      "found": 35
+    },
+    "national_id": {
+      "marked": 46,
+      "found": 18
+    },
+    "password": {
+      "marked": 59,
+      "found": 21
+    },
+    "phone_number": {
+      "marked": 904,
+      "found": 821
+    },
+    "pin": {
+      "marked": 2,
+      "found": 0
+    },
+    "postcode": {
+      "marked": 104,
+      "found": 2
+    },
+    "ssn of another country": {
+      "marked": 646,
+      "found": 4
+    },
+    "state": {
+      "marked": 27,
+      "found": 0
+    },
+    "street_address": {
+      "marked": 869,
+      "found": 37
+    },
+    "swift_bic": {
+      "marked": 28,
+      "found": 0
+    },
+    "tax_id": {
+      "marked": 23,
+      "found": 1
+    },
+    "time": {
+      "marked": 106,
+      "found": 0
+    },
+    "unique_identifier": {
+      "marked": 187,
+      "found": 0
+    },
+    "url": {
+      "marked": 23,
+      "found": 0
+    },
+    "user_name": {
+      "marked": 336,
+      "found": 1
+    },
+    "vehicle_identifier": {
+      "marked": 98,
+      "found": 0
+    }
+  },
+  "findings": {
+    "touching": {
+      "EMAIL_ADDRESS": 1048,
+      "PHONE_NUMBER": 823,
+      "US_SOCIAL_SECURITY_NUMBER": 995,
+      "DATE_OF_BIRTH": 1694,
+      "CREDIT_CARD": 424,
+      "BANK_ACCOUNT_NUMBER": 188,
+      "IP_ADDRESS": 955,
+      "PHYSICAL_ADDRESS": 188,
+      "PERSON": 238,
+      "PASSWORD_ASSIGNMENT": 32,
+      "SLACK_TOKEN": 4,
+      "AADHAAR_NUMBER": 2,
+      "GITHUB_TOKEN": 2,
+      "AWS_ACCESS_KEY_ID": 4,
+      "SERVICE_TOKEN": 4,
+      "STRIPE_KEY": 2,
+      "PRIVATE_KEY": 2
+    },
+    "unmarked": {
+      "DATE_OF_BIRTH": 14,
+      "EMAIL_ADDRESS": 21,
+      "PHYSICAL_ADDRESS": 28,
+      "PERSON": 40,
+      "PHONE_NUMBER": 13,
+      "IP_ADDRESS": 27,
+      "PASSWORD_ASSIGNMENT": 3,
+      "US_SOCIAL_SECURITY_NUMBER": 2,
+      "BANK_ACCOUNT_NUMBER": 3,
+      "JWT": 1,
+      "PASSPORT_NUMBER": 1
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Address</th><th scope="col">Events</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for webhook in webhooks %}
+        <tr>
+          <td><code class="break-all">{% if can.webhook_manage %}{{ webhook.url }}{% else %}{{ webhook.host }}{% endif %}</code></td>
+          <td>{% for event in webhook.events %}<span class="badge badge-neutral">{{ event }}</span> {% endfor %}</td>
+          <td>{% if webhook.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+          <td class="space-x-3 text-right whitespace-nowrap">
+            <a href="{% url 'webhooks:deliveries' organization.slug project.slug webhook.pk %}">Deliveries</a>
+            {% if can.webhook_manage %}
+              {% url 'webhooks:test' organization.slug project.slug webhook.pk as url %}{% include "components/modal_link.html" with label="Test" hint=webhook.host class="" icon="" %}
+              {% url 'webhooks:edit' organization.slug project.slug webhook.pk as url %}{% include "components/modal_link.html" with label="Edit" hint=webhook.host class="" icon="" %}
+              {% url 'webhooks:delete' organization.slug project.slug webhook.pk as url %}{% include "components/modal_link.html" with label="Remove" hint=webhook.host class="link-danger" icon="" %}
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">No webhook. Nothing outside Aegivorn is told about incidents.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

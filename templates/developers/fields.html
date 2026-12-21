@@ -1,0 +1,15 @@
+<div>
+  {% if title %}<h3 class="mb-1">{{ title }}</h3>{% endif %}
+  <div class="overflow-x-auto rounded border border-line">
+    <table class="table">
+      <tbody>
+        {% for field in fields %}
+          <tr>
+            <td class="align-top"><code class="break-all">{{ field.name }}</code>{% if field.required and not answer %} <span class="badge badge-neutral">required</span>{% endif %}</td>
+            <td class="align-top"><p class="text-muted">{{ field.type }}</p>{% if field.help %}<p>{{ field.help }}</p>{% endif %}{% if field.choices %}<p>{% for choice in field.choices %}<code>{{ choice }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

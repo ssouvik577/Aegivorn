@@ -1,0 +1,58 @@
+<div id="document"{% if document.is_waiting %} hx-get="{{ request.path }}" data-quiet data-working hx-trigger="every 2s" hx-target="this" hx-swap="outerHTML"{% endif %}>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="flex min-w-0 items-center gap-2"><span class="break-all">{{ document.filename }}</span> {% include "documents/partials/status.html" %}</h1>
+    {% if not document.is_waiting %}
+      <span class="flex gap-2">
+        <a class="btn" href="{% url 'documents:report' organization.slug document.pk %}" download>Download report</a>
+        {% if can.document_manage %}
+          {% if not document.file_deleted_at %}{% url 'documents:rescan' organization.slug document.pk as url %}{% include "components/modal_link.html" with label="Scan again" class="btn" icon="" %}{% endif %}
+          {% url 'documents:delete' organization.slug document.pk as url %}{% include "components/modal_link.html" with label="Delete" class="btn link-danger" icon="" %}
+        {% endif %}
+      </span>
+    {% endif %}
+  </div>
+  <div class="card mb-4">
+    <dl class="grid grid-cols-2 gap-3 px-4 py-3 lg:grid-cols-4">
+      <div><dt class="text-muted">Project</dt><dd><a href="{{ document.project.get_absolute_url }}">{{ document.project.name }}</a></dd></div>
+      <div><dt class="text-muted">Type and size</dt><dd>{{ document.file_type|upper }}, {{ document.size|filesizeformat }}</dd></div>
+      <div><dt class="text-muted">Uploaded (UTC)</dt><dd>{{ document.created_at|date:"Y-m-d H:i" }}{% if document.uploaded_by %} by {{ document.uploaded_by.email }}{% elif document.api_key %} with key <code>{{ document.api_key.prefix }}…</code>{% endif %}</dd></div>
+      <div><dt class="text-muted">File</dt><dd>{% if document.file_deleted_at %}Deleted {{ document.file_deleted_at|date:"Y-m-d" }}{% else %}Deleted after {{ document.file_expires_at|date:"Y-m-d" }}{% endif %}</dd></div>
+      <div class="col-span-2 min-w-0 lg:col-span-4"><dt class="text-muted">SHA-256</dt><dd><code class="break-all">{{ document.sha256 }}</code></dd></div>
+    </dl>
+  </div>
+  {% if document.is_waiting %}
+    <div class="card p-4" role="status">{% if document.status == "SCANNING" %}The document is being scanned.{% else %}The document is waiting for the scanner.{% endif %} This page updates by itself.</div>
+  {% elif scan %}
+    {% for error in scan.report.errors %}<div class="alert alert-error mb-4"><p>{% if "malware_scanner_unavailable" in error %}The malware check did not happen, because no scanner answered.{% else %}{{ error }}{% endif %}</p></div>{% endfor %}
+    {% if document.status == "FAILED" %}<div class="alert alert-warning mb-4"><p>A required check is missing. Do not treat this document as safe.</p></div>{% endif %}
+    {% with report=scan.report %}{% if report.decision %}
+      <div class="card mb-4">
+        <dl class="grid grid-cols-2 gap-3 px-4 py-3 lg:grid-cols-4">
+          <div><dt class="text-muted">Decision</dt><dd class="mt-1">{% include "components/decision.html" with value=report.decision %}{% if report.decision != report.evaluated_decision %} <span class="text-muted">would be {{ report.evaluated_decision }}</span>{% endif %}</dd></div>
+          <div><dt class="text-muted">Risk score</dt><dd>{{ report.risk_score }} of 100, {{ report.risk_level|lower }}</dd></div>
+          <div><dt class="text-muted">Malware check</dt><dd>{% if report.checks.malware is None %}Not done{% elif report.checks.malware.infected %}{{ report.checks.malware.signature }}{% else %}Nothing found{% endif %}</dd></div>
+          <div><dt class="text-muted">Text inspected</dt><dd>{{ report.checks.characters_inspected }} characters</dd></div>
+          <div><dt class="text-muted">Policy</dt><dd>{{ report.policy.name }} v{{ report.policy.version }}</dd></div>
+          <div><dt class="text-muted">Scan</dt><dd>Number {{ scan.number }}, {{ report.duration_ms|floatformat:0 }} ms</dd></div>
+        </dl>
+      </div>
+      <div class="card overflow-x-auto">
+        <table class="table">
+          <caption class="px-3 pt-3 pb-2 text-left font-semibold">Findings</caption>
+          <thead><tr><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Severity</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            {% for finding in report.findings %}
+              <tr>
+                <td><p class="font-medium">{{ finding.type }}</p>{% if finding.explanation %}<p class="text-muted">{{ finding.explanation }}</p>{% endif %}{% if finding.evidence %}<p><code>{{ finding.evidence }}</code></p>{% endif %}</td>
+                <td>{{ finding.location|default_if_none:"File" }}</td>
+                <td>{{ finding.severity|title }}</td>
+                <td>{% include "components/decision.html" with value=finding.action %}</td>
+              </tr>
+            {% empty %}<tr><td colspan="4" class="text-muted">Nothing found. That does not prove the document is safe.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {% if report.finding_count > report.findings|length %}<p class="border-t border-line px-3 py-2 text-muted">{{ report.finding_count }} findings in total.</p>{% endif %}
+      </div>
+    {% endif %}{% endwith %}
+  {% endif %}
+</div>

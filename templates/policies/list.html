@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load tabs %}
+{% block title %}Policies{% endblock %}
+{% block content %}
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+    {% tab_intro "policies" %}
+    {% if can.policy_manage %}<span class="flex gap-2"><a class="btn" href="{% url 'policies:import' organization.slug %}">Import</a><a class="btn btn-primary" href="{% url 'policies:create' organization.slug %}">{% include "components/icon.html" with name="plus" %}New policy</a></span>{% endif %}
+  </div>
+  <div class="card mb-6 overflow-x-auto">
+    <table class="table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Mode</th><th scope="col">Active version</th><th scope="col">Used by</th><th scope="col">Changed</th></tr></thead>
+      <tbody>
+        {% for policy in policies %}
+          <tr>
+            <td><a class="font-medium" href="{{ policy.get_absolute_url }}">{{ policy.name }}</a></td>
+            <td>{{ policy.active_version.content.mode|capfirst }}</td>
+            <td>{{ policy.active_version.number }}</td>
+            <td>{% for project in policy.projects.all %}{{ project.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-muted">No project</span>{% endfor %}</td>
+            <td>{{ policy.updated_at|date:"Y-m-d" }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="5" class="text-muted">No policies of your own yet. Projects use the built-in default.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% include "components/pagination.html" with list_id="main" %}
+  </div>
+  <h2 class="mb-2">Built in</h2>
+  <div class="card overflow-x-auto">
+    <table class="table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Description</th>{% if can.policy_manage %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>{% for document in builtin %}<tr><td class="font-medium whitespace-nowrap">{{ document.name }}</td><td>{{ document.description }}</td>{% if can.policy_manage %}<td class="text-right whitespace-nowrap"><a href="{% url 'policies:create' organization.slug %}?from={{ document.name }}">Copy and change</a></td>{% endif %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+{% endblock %}

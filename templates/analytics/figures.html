@@ -1,0 +1,61 @@
+<div id="{{ list_id }}" class="space-y-4" data-charts>
+  {{ chart_data|json_script:"chart-data" }}
+  <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="stat"><dt>Scans</dt><dd>{{ overview.totals.total }}</dd></div>
+    <div class="stat"><dt>Passed</dt><dd>{{ overview.totals.passed }}</dd></div>
+    <div class="stat"><dt>Masked</dt><dd>{{ overview.totals.masked }}</dd></div>
+    <div class="stat"><dt>Stopped</dt><dd>{{ overview.totals.stopped }}</dd></div>
+  </dl>
+  {% if not overview.totals.total %}
+    <p class="card px-4 py-3 text-muted">No scans in this period. Playground scans are not counted.</p>
+  {% else %}
+    <section class="card p-4" aria-labelledby="decisions-title">
+      <h2 id="decisions-title">Decisions</h2>
+      <p class="mb-3 text-muted">Scans per {% if selection.hourly %}hour{% else %}day{% endif %}, in UTC</p>
+      <div class="chart"><canvas id="decisions-chart" role="img" aria-label="Passed, masked and stopped scans over time. The table below has the numbers."></canvas></div>
+      <details class="mt-3">
+        <summary class="cursor-pointer text-accent">Show as table</summary>
+        <div class="mt-2 max-h-80 overflow-auto"><table class="table">
+          <thead><tr><th scope="col">Time (UTC)</th><th scope="col" class="text-right">Passed</th><th scope="col" class="text-right">Masked</th><th scope="col" class="text-right">Stopped</th></tr></thead>
+          <tbody>{% for step in overview.series %}<tr><td>{% if selection.hourly %}{{ step.time|date:"Y-m-d H:i" }}{% else %}{{ step.time|date:"Y-m-d" }}{% endif %}</td><td class="text-right tabular-nums">{{ step.passed }}</td><td class="text-right tabular-nums">{{ step.masked }}</td><td class="text-right tabular-nums">{{ step.stopped }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </details>
+    </section>
+    <div class="grid items-start gap-4 lg:grid-cols-2">
+      <section class="card p-4" aria-labelledby="threats-title">
+        <h2 id="threats-title">Threats</h2>
+        <p class="mb-3 text-muted">Scans with at least one finding of the kind</p>
+        {% if threats.categories %}
+          <div class="chart"><canvas id="threats-chart" role="img" aria-label="Scans by kind of threat. The table below has the numbers."></canvas></div>
+          <table class="table mt-3">
+            <thead><tr><th scope="col">Most frequent findings</th><th scope="col" class="text-right">Scans</th></tr></thead>
+            <tbody>{% for row in threats.types %}<tr><td>{{ row.type }} <span class="text-muted">{{ row.category }}</span></td><td class="text-right tabular-nums">{{ row.scans }}</td></tr>{% endfor %}</tbody>
+          </table>
+        {% else %}<p class="text-muted">Nothing was found in this period.</p>{% endif %}
+      </section>
+      <section class="card p-4" aria-labelledby="latency-title">
+        <h2 id="latency-title">Scan time</h2>
+        <p class="mb-3 text-muted">Milliseconds, without files. 95% of scans were at least as fast as the upper line.</p>
+        {% if latency.totals.scans %}
+          <div class="chart"><canvas id="latency-chart" role="img" aria-label="Median and 95th percentile of the scan time. The table below has the numbers."></canvas></div>
+          <details class="mt-3">
+            <summary class="cursor-pointer text-accent">Show as table</summary>
+            <div class="mt-2 max-h-80 overflow-auto"><table class="table">
+              <thead><tr><th scope="col">Time (UTC)</th><th scope="col" class="text-right">Median</th><th scope="col" class="text-right">95%</th></tr></thead>
+              <tbody>{% for step in latency.series %}<tr><td>{% if selection.hourly %}{{ step.time|date:"Y-m-d H:i" }}{% else %}{{ step.time|date:"Y-m-d" }}{% endif %}</td><td class="text-right tabular-nums">{{ step.p50|default_if_none:"–" }}</td><td class="text-right tabular-nums">{{ step.p95|default_if_none:"–" }}</td></tr>{% endfor %}</tbody>
+            </table></div>
+          </details>
+        {% else %}<p class="text-muted">Only files were scanned in this period.</p>{% endif %}
+      </section>
+    </div>
+    {% if latency.providers %}
+      <div class="card overflow-x-auto">
+        <table class="table">
+          <caption class="px-3 pt-3 pb-2 text-left font-semibold">Model providers</caption>
+          <thead><tr><th scope="col">Provider</th><th scope="col">Model</th><th scope="col" class="text-right">Calls</th><th scope="col" class="text-right">Failed</th><th scope="col" class="text-right">Median</th><th scope="col" class="text-right">95% within</th></tr></thead>
+          <tbody>{% for row in latency.providers %}<tr><td>{{ row.provider }}</td><td>{{ row.model }}</td><td class="text-right tabular-nums">{{ row.calls }}</td><td class="text-right tabular-nums">{{ row.failed }}</td><td class="text-right whitespace-nowrap tabular-nums">{{ row.p50|floatformat:0 }} ms</td><td class="text-right whitespace-nowrap tabular-nums">{{ row.p95|floatformat:0 }} ms</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
